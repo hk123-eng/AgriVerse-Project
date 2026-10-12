@@ -1,0 +1,239 @@
+{
+  "model": "RandomForestClassifier(n_estimators=300, min_samples_leaf=2)",
+  "dataset": {
+    "name": "Crop Recommendation Dataset (Atharva Ingle, Kaggle)",
+    "url": "https://raw.githubusercontent.com/Gladiator07/Harvestify/master/Data-processed/crop_recommendation.csv",
+    "rows": 2200,
+    "classes": [
+      "apple",
+      "banana",
+      "blackgram",
+      "chickpea",
+      "coconut",
+      "coffee",
+      "cotton",
+      "grapes",
+      "jute",
+      "kidneybeans",
+      "lentil",
+      "maize",
+      "mango",
+      "mothbeans",
+      "mungbean",
+      "muskmelon",
+      "orange",
+      "papaya",
+      "pigeonpeas",
+      "pomegranate",
+      "rice",
+      "watermelon"
+    ],
+    "rows_per_class": 100
+  },
+  "split": "stratified 80/20 train/test, random_state=42",
+  "cv_accuracy_rf": {
+    "mean": 0.9932,
+    "std": 0.0066
+  },
+  "cv_accuracy_logreg_baseline": {
+    "mean": 0.9682,
+    "std": 0.0066
+  },
+  "test_accuracy": 0.9932,
+  "test_macro_f1": 0.9932,
+  "test_top3_accuracy": 1.0,
+  "test_accuracy_logreg_baseline": 0.9727,
+  "test_accuracy_with_measurement_noise": 0.9432,
+  "per_class": {
+    "apple": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "banana": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "blackgram": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1-score": 0.9743589743589743,
+      "support": 20.0
+    },
+    "chickpea": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "coconut": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "coffee": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "cotton": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "grapes": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "jute": {
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1-score": 0.975609756097561,
+      "support": 20.0
+    },
+    "kidneybeans": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "lentil": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1-score": 0.9743589743589743,
+      "support": 20.0
+    },
+    "maize": {
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1-score": 0.975609756097561,
+      "support": 20.0
+    },
+    "mango": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "mothbeans": {
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1-score": 0.975609756097561,
+      "support": 20.0
+    },
+    "mungbean": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "muskmelon": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "orange": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "papaya": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "pigeonpeas": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "pomegranate": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "rice": {
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1-score": 0.9743589743589743,
+      "support": 20.0
+    },
+    "watermelon": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "accuracy": 0.9931818181818182,
+    "macro avg": {
+      "precision": 0.9935064935064936,
+      "recall": 0.993181818181818,
+      "f1-score": 0.9931775541531639,
+      "support": 440.0
+    },
+    "weighted avg": {
+      "precision": 0.9935064935064934,
+      "recall": 0.9931818181818182,
+      "f1-score": 0.9931775541531639,
+      "support": 440.0
+    }
+  },
+  "feature_ranges": {
+    "N": [
+      0.0,
+      140.0
+    ],
+    "P": [
+      5.0,
+      145.0
+    ],
+    "K": [
+      5.0,
+      205.0
+    ],
+    "temperature": [
+      8.825674745,
+      43.67549305
+    ],
+    "humidity": [
+      14.25803981,
+      99.98187601
+    ],
+    "ph": [
+      3.504752314,
+      9.93509073
+    ],
+    "rainfall": [
+      20.21126747,
+      298.5601175
+    ]
+  },
+  "feature_importance": {
+    "N": 0.1042,
+    "P": 0.155,
+    "K": 0.1794,
+    "temperature": 0.0721,
+    "humidity": 0.2145,
+    "ph": 0.0524,
+    "rainfall": 0.2223
+  },
+  "limitations": [
+    "The dataset is small (100 rows per crop) and its provenance is not documented in detail; the per-crop value ranges are narrow and well separated, so high test accuracy mostly reflects that, not field accuracy.",
+    "It contains no wheat, potato, onion, sugarcane, mustard or groundnut, and no soil type, season, irrigation or market features.",
+    "Units of N, P, K are not documented by the dataset author and do NOT match Soil Health Card kg/ha values; inputs outside the training ranges are flagged as out-of-distribution.",
+    "It has not been validated against real farm outcomes."
+  ]
+}

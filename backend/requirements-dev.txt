@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.1.1
+playwright==1.63.0
+pandas==3.0.6   # only for ad-hoc analysis of training data
+timm==1.0.15    # disease-model candidates (ml_training/selection)
+psutil==6.1.1   # memory measurement in ml_training/selection/bench_latency.py

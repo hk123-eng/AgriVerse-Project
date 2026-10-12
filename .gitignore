@@ -1,0 +1,22 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local configuration and data
+.env
+backend/.env
+backend.db
+backend/backend.db
+backend/uploads/
+
+# downloaded evaluation data (re-created by the scripts)
+backend/ml_training/data/
+
+# disease-model benchmark: images, predictions and weights live on Google Drive, never in git
+backend/colab_bundle.zip
+backend/ml_training/bench/
+*.safetensors
+*.npz
+!backend/app/ml/artifacts/ood_reference.npz

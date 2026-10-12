@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AgriVerse - plant health, soil, weather and crop planning assistant for farmers">
+  <meta name="theme-color" content="#15803d">
+  <title>AgriVerse - Smart Farming Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/%3E%3Cpath d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <button type="button" id="back-btn" class="btn btn-ghost back-btn hidden" data-i18n-label="back" aria-label="Back"><i data-lucide="arrow-left" aria-hidden="true"></i><span data-i18n="back">Back</span></button>
+    <a class="brand" href="#/home" aria-label="AgriVerse home">
+      <i data-lucide="leaf" aria-hidden="true"></i><span>AgriVerse</span>
+    </a>
+    <div class="header-actions">
+      <span id="backend-status" class="status-pill hidden" role="status"><span class="dot"></span><span class="txt">Checking server</span></span>
+      <label class="visually-hidden" for="app-language">Language</label>
+      <select id="app-language" class="lang-select">
+        <option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main id="main" tabindex="-1">
+
+      <!-- ============================================================ START (entry choice) -->
+      <section id="page-start" class="page" aria-labelledby="start-title">
+        <div class="page-header">
+          <h1 id="start-title" data-i18n="entryTitle">How will you use AgriVerse?</h1>
+          <p data-i18n="entryIntro">Choose one. You can change this later.</p>
+        </div>
+        <div class="field start-lang">
+          <label for="start-language"><i data-lucide="languages" aria-hidden="true"></i> <span data-i18n="language">Language</span></label>
+          <select id="start-language" class="lang-select">
+            <option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="te">తెలుగు</option>
+            <option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option>
+          </select>
+        </div>
+        <div class="entry-choices">
+          <button type="button" class="entry-choice" id="entry-farmer" data-entry="farmer">
+            <i data-lucide="tractor" aria-hidden="true"></i>
+            <span><strong data-i18n="entryFarmer">I farm for a living</strong>
+              <span class="entry-hint" data-i18n="entryFarmerHint">Make a free account. Send your soil health card for review to open crop cycles, schemes, complaints, equipment, inputs and storage.</span></span>
+          </button>
+          <button type="button" class="entry-choice" id="entry-home" data-entry="home_grower">
+            <i data-lucide="flower-2" aria-hidden="true"></i>
+            <span><strong data-i18n="entryHome">I grow plants at home</strong>
+              <span class="entry-hint" data-i18n="entryHomeHint">Garden or pots. Make a free account to keep your plant checks and soil tests.</span></span>
+          </button>
+          <button type="button" class="entry-choice" id="entry-guest" data-entry="guest">
+            <i data-lucide="hand" aria-hidden="true"></i>
+            <span><strong data-i18n="entryGuest">Just try it</strong>
+              <span class="entry-hint" data-i18n="entryGuestHint">No account. Check a plant, your soil, the weather, what to grow and market prices. Nothing is saved on the server.</span></span>
+          </button>
+        </div>
+        <p style="margin-top: 1.25rem;"><span data-i18n="entryHaveAccount">Already have an account?</span> <a href="#/account" id="entry-login" data-i18n="login">Login</a></p>
+      </section>
+
+      <!-- ============================================================ LOCKED (verified farmers only) -->
+      <section id="page-locked" class="page" aria-labelledby="locked-title">
+        <div class="page-header">
+          <h1 id="locked-title">For verified farmers</h1>
+          <p id="locked-page-name"></p>
+        </div>
+        <div class="notice">
+          <i data-lucide="lock" aria-hidden="true"></i>
+          <div>
+            <p id="locked-message"></p>
+            <p class="text-sm muted">Verified means your soil health card was submitted and reviewed by your district agriculture officer. It is not proof of land ownership.</p>
+            <div class="form-actions" id="locked-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ HOME -->
+      <section id="page-home" class="page" aria-labelledby="home-title">
+        <h1 id="home-title" class="home-title" data-i18n="homeTitle">What do you want to do?</h1>
+        <nav class="tiles" aria-labelledby="home-title">
+          <a class="tile" id="tile-plant" href="#/disease"><i data-lucide="scan-search" aria-hidden="true"></i><span data-i18n="tilePlant">Check my plant</span></a>
+          <a class="tile" id="tile-soil" href="#/soil"><i data-lucide="flask-conical" aria-hidden="true"></i><span data-i18n="tileSoil">Soil and fertilizer</span></a>
+          <a class="tile" id="tile-weather" href="#/weather"><i data-lucide="cloud-sun" aria-hidden="true"></i><span data-i18n="tileWeather">Weather</span></a>
+          <a class="tile" id="tile-grow" href="#/crops"><i data-lucide="sprout" aria-hidden="true"></i><span data-i18n="tileGrow">What to grow</span></a>
+          <a class="tile" id="tile-market" href="#/market"><i data-lucide="indian-rupee" aria-hidden="true"></i><span data-i18n="tileMarket">Market prices</span></a>
+        </nav>
+      </section>
+
+      <!-- ============================================================ MY RECORDS (was the old home dashboard) -->
+      <section id="page-records" class="page" aria-labelledby="records-title">
+        <div class="page-header">
+          <h1 id="records-title" data-i18n="myRecords">My records</h1>
+        </div>
+        <div id="home-guest" class="card">
+          <h2 class="card-title"><i data-lucide="user-round" aria-hidden="true"></i>Get started</h2>
+          <p>You are using AgriVerse without an account. Plant check, soil, weather, what to grow and market prices all work. Create a free account at any time to save your history and location.</p>
+          <div class="form-actions"><a class="btn btn-primary" href="#/account">Log in or register</a><a class="btn btn-ghost" href="#/start" id="home-change-mode">Change how I use AgriVerse</a></div>
+        </div>
+        <div id="home-device-history" class="card hidden">
+          <div class="row"><h2 class="card-title spacer"><i data-lucide="smartphone" aria-hidden="true"></i>Recent results on this device</h2>
+            <button class="btn btn-ghost btn-sm" type="button" id="device-history-clear"><i data-lucide="trash-2" aria-hidden="true"></i>Clear</button></div>
+          <p class="muted text-sm">Kept only in this browser on this device (not on the AgriVerse server). Clearing your browser data removes them. They are not copied into an account if you register.</p>
+          <ul id="device-history-list" class="plain-list"></ul>
+        </div>
+        <div id="home-dashboard" class="hidden">
+          <div class="card">
+            <div class="row"><h2 id="home-greeting" class="spacer">Hello</h2><a class="btn btn-ghost btn-sm" href="#/account">Profile</a></div>
+            <div class="field" style="max-width: 420px;">
+              <label for="home-land">Active land</label>
+              <select id="home-land" data-land-select></select>
+              <span class="hint">Used by plant health, soil and weather screens.</span>
+            </div>
+          </div>
+          <div id="home-verify-banner"></div>
+          <div id="home-context" class="grid grid-2"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ ACCOUNT -->
+      <section id="page-account" class="page" aria-labelledby="account-title">
+        <div class="page-header">
+          <h1 id="account-title" data-i18n="farmerProfile">Farmer Profile</h1>
+          <p data-i18n="profileDesc">Manage your profile and land details for personalized recommendations</p>
+        </div>
+
+        <div id="auth-section">
+          <div class="tabs" role="tablist" aria-label="Account">
+            <button id="tab-login" role="tab" aria-selected="true" aria-controls="login-form" data-auth-tab="login" data-i18n="login">Login</button>
+            <button id="tab-register" role="tab" aria-selected="false" aria-controls="register-form" data-auth-tab="register" data-i18n="register">Register</button>
+          </div>
+
+          <form id="login-form" class="card" novalidate aria-labelledby="tab-login">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="login-username"><span data-i18n="username">Username</span> / <span data-i18n="phoneNumber">Phone Number</span> <span class="req">*</span></label>
+                <input id="login-username" name="username" autocomplete="username" required>
+              </div>
+              <div class="field full">
+                <label for="login-password"><span data-i18n="password">Password</span> <span class="req">*</span></label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="remember-me" name="remember"> Remember my username on this device</label>
+            <p id="login-error" class="field-error" role="alert"></p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="log-in" aria-hidden="true"></i><span data-i18n="loginBtn">Login</span></button></div>
+            <p class="muted text-sm" style="margin-top: 1rem;">Agriculture officers log in here with the officer account issued to them.</p>
+          </form>
+
+          <form id="register-form" class="card hidden" novalidate aria-labelledby="tab-register">
+            <fieldset class="choice-group">
+              <legend>I am <span class="req">*</span></legend>
+              <label class="check big-choice"><input type="radio" name="account_type" value="farmer" id="reg-type-farmer" checked> A farmer - I farm for a living</label>
+              <label class="check big-choice"><input type="radio" name="account_type" value="home_grower" id="reg-type-home"> A home grower - garden or pots</label>
+            </fieldset>
+            <div class="form-grid">
+              <div class="field"><label for="reg-name"><span data-i18n="fullName">Full Name</span> <span class="req">*</span></label><input id="reg-name" name="name" autocomplete="name" required maxlength="80"></div>
+              <div class="field"><label for="reg-phone"><span data-i18n="phoneNumber">Phone Number</span> <span class="req">*</span></label><input id="reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" required><span class="hint">10-digit mobile number</span></div>
+              <div class="field"><label for="reg-username"><span data-i18n="username">Username</span> <span class="req">*</span></label><input id="reg-username" name="username" autocomplete="username" required maxlength="30"><span class="hint">4-30 characters: lowercase letters, numbers, _</span></div>
+              <div class="field"><label for="reg-language" data-i18n="language">Language</label>
+                <select id="reg-language" name="language">
+                  <option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="te">తెలుగు</option>
+                  <option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="bn">বাংলা</option><option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option>
+                </select>
+              </div>
+              <div class="field"><label for="reg-password"><span data-i18n="password">Password</span> <span class="req">*</span></label><input id="reg-password" name="password" type="password" autocomplete="new-password" required><span class="hint">At least 8 characters with a letter and a number</span></div>
+              <div class="field"><label for="reg-confirm-password"><span data-i18n="confirmPassword">Confirm Password</span> <span class="req">*</span></label><input id="reg-confirm-password" name="confirm" type="password" autocomplete="new-password" required></div>
+              <div class="field"><label for="reg-state"><span data-i18n="state">State</span> <span class="req">*</span></label><select id="reg-state" name="state" required data-states></select></div>
+              <div class="field"><label for="reg-district"><span data-i18n="district">District</span> <span class="req">*</span></label><input id="reg-district" name="district" required maxlength="60"></div>
+            </div>
+            <p class="muted text-sm" id="reg-device-note">Results you saw without an account stay on this device. They are not copied into the new account.</p>
+            <p id="register-error" class="field-error" role="alert"></p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="user-plus" aria-hidden="true"></i><span data-i18n="registerBtn">Create Account</span></button></div>
+          </form>
+        </div>
+
+        <div id="profile-dashboard" class="hidden">
+          <div class="card">
+            <div class="row">
+              <div class="spacer">
+                <h2 id="farmer-name">-</h2>
+                <dl class="kv">
+                  <dt data-i18n="username">Username</dt><dd id="farmer-username">-</dd>
+                  <dt data-i18n="phoneNumber">Phone</dt><dd id="farmer-phone">-</dd>
+                  <dt data-i18n="location">Location</dt><dd id="farmer-location">-</dd>
+                  <dt data-i18n="language">Language</dt><dd id="farmer-language">-</dd>
+                  <dt>Account type</dt><dd id="farmer-account-type">-</dd>
+                  <dt>Verification</dt><dd id="farmer-verification">-</dd>
+                  <dt>Account ID</dt><dd id="farmer-id">-</dd>
+                </dl>
+              </div>
+              <span id="farmer-role" class="badge badge-neutral hidden"><i data-lucide="shield-check" aria-hidden="true"></i>Officer</span>
+            </div>
+            <div class="grid grid-3" style="margin-top: 1rem;">
+              <div class="stat"><span class="value" id="stat-lands">0</span><span class="label">Lands</span></div>
+              <div class="stat"><span class="value" id="stat-area">0</span><span class="label">Acres</span></div>
+              <div class="stat"><span class="value" id="stat-crops">0</span><span class="label">Crop seasons</span></div>
+            </div>
+            <div class="form-actions"><button id="logout-btn" class="btn btn-ghost" type="button"><i data-lucide="log-out" aria-hidden="true"></i><span data-i18n="logout">Logout</span></button></div>
+          </div>
+
+          <div id="verification-section" class="card hidden">
+            <h2 class="card-title"><i data-lucide="badge-check" aria-hidden="true"></i>Farmer verification</h2>
+            <p class="muted">Verified means your soil health card was submitted and reviewed by your district agriculture officer. It is not proof of land ownership. Crop cycles, schemes, complaints, equipment, inputs and storage open after approval.</p>
+            <div id="verification-status" aria-live="polite"></div>
+            <form id="verification-form" class="hidden" novalidate>
+              <div class="field"><label for="verify-file">Soil health card (PDF or photo) <span class="req">*</span></label>
+                <input type="file" id="verify-file" accept="application/pdf,image/jpeg,image/png,image/webp"></div>
+              <div class="form-actions"><button class="btn btn-secondary" type="button" id="verify-read-btn"><i data-lucide="file-search" aria-hidden="true"></i>Read my card</button></div>
+              <div id="verify-values"></div>
+              <p id="verify-error" class="field-error" role="alert"></p>
+              <div class="form-actions"><button class="btn btn-primary hidden" type="submit" id="verify-submit-btn"><i data-lucide="send" aria-hidden="true"></i>Send for review</button></div>
+            </form>
+          </div>
+
+          <div class="row" style="margin: 1.5rem 0 0.75rem;">
+            <h2 class="spacer" data-i18n="yourLands">Your Lands</h2>
+            <button id="toggle-land-form" class="btn btn-secondary btn-sm" type="button" aria-expanded="false" aria-controls="land-form"><i data-lucide="plus" aria-hidden="true"></i><span data-i18n="addLand">Add Land</span></button>
+          </div>
+
+          <form id="land-form" class="card hidden" novalidate>
+            <input type="hidden" name="land_id" id="land-edit-id">
+            <div class="form-grid">
+              <div class="field"><label for="land-plot">Type of place <span class="req">*</span></label>
+                <select id="land-plot" name="plot_type" required><option value="field">Field (farm land)</option><option value="garden">Garden</option><option value="pot">Pots / containers</option></select></div>
+              <div class="field"><label for="land-name" data-i18n="landName">Land Name</label><input id="land-name" name="name" maxlength="60" placeholder="e.g. North field"></div>
+              <div class="field"><label for="land-location"><span data-i18n="location">Location</span> (village or town)</label><input id="land-location" name="location" maxlength="80"><span class="hint">Used to fetch local weather.</span></div>
+              <div class="field"><label for="land-area"><span data-i18n="areaAcres">Area (Acres)</span> <span class="req">*</span></label><input id="land-area" name="area" type="number" inputmode="decimal" step="0.1" min="0.1" required></div>
+              <div class="field"><label for="land-soil"><span data-i18n="soilType">Soil Type</span> <span class="req">*</span></label>
+                <select id="land-soil" name="soil_type" required>
+                  <option value="">Select</option><option value="black">Black (regur)</option><option value="red">Red</option><option value="laterite">Laterite</option>
+                  <option value="alluvial">Alluvial</option><option value="sandy">Sandy</option><option value="loamy">Loamy</option><option value="clay">Clay</option>
+                </select></div>
+              <div class="field"><label for="land-irrigation"><span data-i18n="irrigationType">Irrigation Type</span> <span class="req">*</span></label>
+                <select id="land-irrigation" name="irrigation_type" required>
+                  <option value="">Select</option><option value="rainfed">Rainfed</option><option value="canal">Canal</option><option value="borewell">Borewell / tubewell</option>
+                  <option value="drip">Drip</option><option value="sprinkler">Sprinkler</option>
+                </select></div>
+            </div>
+            <p id="land-error" class="field-error" role="alert"></p>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit"><i data-lucide="save" aria-hidden="true"></i><span data-i18n="saveLand">Save Land</span></button>
+              <button class="btn btn-ghost" type="button" id="land-cancel" data-i18n="cancel">Cancel</button>
+            </div>
+          </form>
+          <div id="lands-container" class="grid grid-2"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PLANT HEALTH (Check my plant) -->
+      <section id="page-disease" class="page" aria-labelledby="disease-title">
+        <div class="page-header">
+          <h1 id="disease-title" data-i18n="tilePlant">Check my plant</h1>
+          <p class="step-hint" id="disease-step-hint"></p>
+        </div>
+
+        <div id="disease-step-photo" data-step="photo">
+          <h2 class="question" data-i18n="plantPhotoQ">Take a photo of one leaf</h2>
+          <label id="upload-area" class="dropzone" for="file-input">
+            <span id="upload-placeholder" class="dropzone-inner">
+              <i data-lucide="camera" aria-hidden="true"></i>
+              <strong data-i18n="plantPhotoBtn">Take or choose a photo</strong>
+              <span id="upload-hint" data-i18n="plantPhotoHint">One leaf, close up, in daylight.</span>
+            </span>
+            <img id="preview-image" class="hidden" alt="Selected leaf photo">
+          </label>
+          <input type="file" id="file-input" name="image" accept="image/jpeg,image/png,image/webp" capture="environment" class="visually-hidden">
+          <p class="small-print"><span data-i18n="plantWorksFor">Works only for leaves of:</span> <span id="supported-crops">loading...</span>.
+            <span data-i18n="plantLimits">Trained on close-up leaf photos, so it is less reliable on photos of whole fields. If it is not sure, it says so.</span></p>
+          <p id="disease-home-note" class="small-print hidden" data-i18n="plantHomeNote">Home gardens: it does not cover lawn grass, flowers, houseplants or any plant not in the list above. For those it can only answer "not sure".</p>
+          <p id="disease-guest-note" class="small-print" data-i18n="plantGuestNote">Without an account the photo is checked and then deleted. Nothing is kept on the server; a short summary stays on this device only.</p>
+        </div>
+
+        <form id="disease-form" data-step="crop" class="hidden" novalidate>
+          <div class="photo-strip">
+            <img id="preview-small" alt="Your leaf photo">
+            <a href="#/disease" class="small-link" id="change-photo" data-i18n="changePhoto">Change photo</a>
+          </div>
+          <h2 class="question"><label for="disease-crop" data-i18n="plantCropQ">Which plant is it?</label></h2>
+          <select id="disease-crop" name="crop" class="big-select"><option value="">Not sure</option></select>
+          <details class="more-options">
+            <summary data-i18n="moreOptions">More options</summary>
+            <div class="field"><label for="disease-stage" data-i18n="growthStage">Growth stage</label>
+              <select id="disease-stage" name="growthStage"><option value="">Not sure</option><option value="seedling">Seedling</option><option value="vegetative">Growing leaves</option><option value="flowering">Flowering</option><option value="fruiting">Fruits / grain forming</option><option value="maturity">Ready to harvest</option></select></div>
+            <div class="field" data-auth-only><label for="disease-land" data-i18n="landLabel">Land or garden</label>
+              <select id="disease-land" name="farmId" data-land-select data-allow-empty="Do not link"></select>
+              <span class="hint" data-i18n="landHint">Linking saves the check to that place and adds its soil test to the score.</span></div>
+          </details>
+          <p id="disease-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary btn-big" id="analyze-btn" type="submit"><i data-lucide="scan-search" aria-hidden="true"></i><span data-i18n="checkBtn">Check my plant</span></button></div>
+        </form>
+
+        <div id="disease-step-result" data-step="result" class="hidden">
+          <div id="disease-results" aria-live="polite"></div>
+          <div class="form-actions"><a class="btn btn-secondary btn-big" href="#/disease" id="check-another"><i data-lucide="camera" aria-hidden="true"></i><span data-i18n="checkAnother">Check another plant</span></a></div>
+        </div>
+
+        <div id="disease-history-panel" data-step="history" class="hidden">
+          <h2 data-i18n="myPlantChecks">My plant checks</h2>
+          <div class="field" style="max-width: 420px;"><label for="history-land" data-i18n="landLabel">Land or garden</label><select id="history-land" data-land-select data-allow-empty="All"></select></div>
+          <div id="history-list"></div>
+          <div id="history-detail" aria-live="polite"></div>
+          <details class="more-options" id="history-trend-box"><summary data-i18n="healthTrend">Health score over time</summary><div id="history-trend"></div></details>
+        </div>
+      </section>
+
+      <!-- ============================================================ SOIL & FERTILIZER -->
+      <section id="page-soil" class="page" aria-labelledby="soil-title">
+        <div class="page-header">
+          <h1 id="soil-title" data-i18n="tileSoil">Soil and fertilizer</h1>
+          <p class="step-hint" id="soil-step-hint"></p>
+        </div>
+
+        <div id="soil-step-start" data-step="start">
+          <label class="btn btn-primary btn-huge" for="soil-file" id="soil-upload-label"><i data-lucide="file-up" aria-hidden="true"></i><span data-i18n="soilUploadBtn">Upload soil report</span></label>
+          <input type="file" id="soil-file" name="file" class="visually-hidden" accept="application/pdf,image/jpeg,image/png,image/webp">
+          <p class="small-print" data-i18n="soilUploadHint">A PDF or photo of your Soil Health Card or lab report.</p>
+          <p><a href="#/soil/values" class="small-link" id="soil-manual-link" data-i18n="soilManualLink">Enter values yourself</a></p>
+          <p data-guest-only class="small-print" data-i18n="soilGuestNote">Without an account the report is read once and deleted. Nothing is kept on the server.</p>
+          <div id="soil-extract-result" aria-live="polite"></div>
+        </div>
+
+        <form id="soil-values-form" data-step="values" class="hidden" novalidate>
+          <h2 class="question" data-i18n="soilCheckQ">Check your soil values</h2>
+          <p id="soil-check-hint" data-i18n="soilCheckHint">Compare with your report and correct any mistakes. Leave a box empty if you do not know the value.</p>
+          <div id="soil-extract-note" aria-live="polite"></div>
+          <div class="form-grid" id="soil-fields"></div>
+          <details class="more-options">
+            <summary data-i18n="soilMoreValues">More values (sulphur, zinc, iron...)</summary>
+            <div class="form-grid" id="soil-fields-more"></div>
+          </details>
+          <details class="more-options" data-auth-only>
+            <summary data-i18n="moreOptions">More options</summary>
+            <label class="check"><input type="checkbox" id="soil-save" checked> <span data-i18n="soilSave">Save this soil test to my records</span></label>
+            <div class="field"><label for="soil-land" data-i18n="landLabel">Land or garden</label><select id="soil-land" data-land-select data-allow-empty="Do not link"></select></div>
+          </details>
+          <p id="soil-values-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary btn-big" type="submit" id="soil-analyze-btn"><i data-lucide="flask-conical" aria-hidden="true"></i><span data-i18n="soilSeeResult">See my soil result</span></button></div>
+        </form>
+
+        <div id="soil-step-result" data-step="result" class="hidden">
+          <div id="soil-analysis" aria-live="polite"></div>
+          <form id="fertilizer-form" class="card" novalidate>
+            <h2 class="question"><label for="fert-crop" data-i18n="fertCropQ">Which crop will you grow?</label></h2>
+            <select id="fert-crop" name="crop" class="big-select" required></select>
+            <details class="more-options">
+              <summary data-i18n="moreOptions">More options</summary>
+              <div class="field"><label for="fert-stage" data-i18n="growthStage">Growth stage</label>
+                <select id="fert-stage" name="growth_stage"><option value="">Whole season</option><option value="seedling">Seedling / sowing</option><option value="vegetative">Growing leaves</option><option value="flowering">Flowering</option><option value="fruiting">Fruits / grain forming</option><option value="maturity">Ready to harvest</option></select></div>
+            </details>
+            <div class="form-actions"><button class="btn btn-primary btn-big" type="submit" id="fert-btn"><i data-lucide="list-checks" aria-hidden="true"></i><span data-i18n="fertBtn">Get fertilizer plan</span></button></div>
+          </form>
+          <div id="fertilizer-results" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ WEATHER -->
+      <section id="page-weather" class="page" aria-labelledby="weather-title">
+        <div class="page-header">
+          <h1 id="weather-title" data-i18n="tileWeather">Weather</h1>
+        </div>
+        <form id="weather-form" data-step="place" class="hidden" novalidate>
+          <h2 class="question"><label for="weather-city" data-i18n="weatherPlaceQ">Where is your farm or garden?</label></h2>
+          <input id="weather-city" name="city" class="big-input" maxlength="80" placeholder="e.g. Nashik" data-i18n-placeholder="weatherPlaceHint" autocomplete="address-level2">
+          <div class="field" data-auth-only><label for="weather-land" data-i18n="orChooseLand">Or choose one of your places</label><select id="weather-land" name="land_id" data-land-select data-allow-empty="Use the place above"></select></div>
+          <p id="weather-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary btn-big" type="submit" id="weather-btn"><i data-lucide="cloud-sun" aria-hidden="true"></i><span data-i18n="showWeather">Show weather</span></button></div>
+        </form>
+        <div id="weather-step-answer" data-step="answer" class="hidden">
+          <div id="weather-results" aria-live="polite"></div>
+          <p><a href="#/weather/place" class="small-link" id="weather-change-place" data-i18n="changePlace">Change place</a></p>
+          <details class="more-options" id="weather-options">
+            <summary data-i18n="moreOptions">More options</summary>
+            <p class="small-print" data-i18n="weatherCropHint">Tell us the crop and stage for better watering advice.</p>
+            <div class="form-grid">
+              <div class="field"><label for="weather-crop" data-i18n="cropLabel">Crop</label><select id="weather-crop" name="crop"><option value="">Any crop</option></select></div>
+              <div class="field"><label for="weather-stage" data-i18n="growthStage">Growth stage</label><select id="weather-stage" name="stage"><option value="">Not sure</option><option value="seedling">Seedling</option><option value="vegetative">Growing leaves</option><option value="flowering">Flowering</option><option value="fruiting">Fruits / grain forming</option><option value="maturity">Ready to harvest</option></select></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-secondary" type="button" id="weather-update-btn" data-i18n="updateAdvice">Update advice</button></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ============================================================ CROP PLANNER (What to grow) -->
+      <section id="page-crops" class="page" aria-labelledby="crops-title">
+        <div class="page-header">
+          <h1 id="crops-title" data-i18n="tileGrow">What to grow</h1>
+          <p class="step-hint" id="grow-step-hint"></p>
+        </div>
+        <div id="grow-step-water" data-step="water" class="hidden">
+          <h2 class="question" id="grow-water-q" data-i18n="growWaterQ">How do you water your crops?</h2>
+          <div class="choice-list" role="group" aria-labelledby="grow-water-q">
+            <button type="button" class="choice" data-water="rainfed"><i data-lucide="cloud-rain" aria-hidden="true"></i><span data-i18n="water_rainfed">Only rain</span></button>
+            <button type="button" class="choice" data-water="limited"><i data-lucide="droplet" aria-hidden="true"></i><span data-i18n="water_limited">A little irrigation</span></button>
+            <button type="button" class="choice" data-water="moderate"><i data-lucide="droplets" aria-hidden="true"></i><span data-i18n="water_moderate">Regular irrigation</span></button>
+            <button type="button" class="choice" data-water="assured"><i data-lucide="waves" aria-hidden="true"></i><span data-i18n="water_assured">Water whenever needed</span></button>
+          </div>
+        </div>
+        <div id="grow-step-soil" data-step="soil" class="hidden">
+          <h2 class="question" id="grow-soil-q" data-i18n="growSoilQ">What kind of soil do you have?</h2>
+          <div class="choice-list" role="group" aria-labelledby="grow-soil-q">
+            <button type="button" class="choice" data-soil="black"><span data-i18n="soil_black">Black</span></button>
+            <button type="button" class="choice" data-soil="red"><span data-i18n="soil_red">Red</span></button>
+            <button type="button" class="choice" data-soil="alluvial"><span data-i18n="soil_alluvial">Alluvial (river soil)</span></button>
+            <button type="button" class="choice" data-soil="sandy"><span data-i18n="soil_sandy">Sandy</span></button>
+            <button type="button" class="choice" data-soil="loamy"><span data-i18n="soil_loamy">Loamy</span></button>
+            <button type="button" class="choice" data-soil="clay"><span data-i18n="soil_clay">Clay</span></button>
+            <button type="button" class="choice" data-soil=""><span data-i18n="notSure">Not sure</span></button>
+          </div>
+        </div>
+        <div id="grow-step-result" data-step="result" class="hidden">
+          <div id="season-results" aria-live="polite"></div>
+          <p><a href="#/crops/water" class="small-link" id="grow-change" data-i18n="changeAnswers">Change my answers</a></p>
+          <details class="more-options" id="grow-more">
+            <summary data-i18n="moreWays">More ways to choose</summary>
+            <div class="field" style="max-width: 320px;"><label for="season-select" data-i18n="seasonLabel">Season</label>
+              <select id="season-select" name="season"><option value="">This season</option><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option><option value="zaid">Zaid (summer)</option></select></div>
+            <form id="crop-form" class="card" novalidate>
+            <h3 data-i18n="useSoilNumbers">Use my soil test numbers</h3>
+            <p class="small-print" data-i18n="soilNumbersHint">Numbers from your saved soil test are filled in for you. Fill in the rest; the app never guesses a missing number.</p>
+            <div class="form-grid cols-3">
+              <div class="field"><label for="nitrogen">Nitrogen (N) <span class="req">*</span></label><input id="nitrogen" name="nitrogen" type="number" inputmode="decimal" min="0" step="any" required></div>
+              <div class="field"><label for="phosphorus">Phosphorus (P) <span class="req">*</span></label><input id="phosphorus" name="phosphorus" type="number" inputmode="decimal" min="0" step="any" required></div>
+              <div class="field"><label for="potassium">Potassium (K) <span class="req">*</span></label><input id="potassium" name="potassium" type="number" inputmode="decimal" min="0" step="any" required></div>
+              <div class="field"><label for="temperature">Average temperature (C) <span class="req">*</span></label><input id="temperature" name="temperature" type="number" inputmode="decimal" step="any" required></div>
+              <div class="field"><label for="humidity">Average humidity (%) <span class="req">*</span></label><input id="humidity" name="humidity" type="number" inputmode="decimal" min="0" max="100" step="any" required></div>
+              <div class="field"><label for="ph">Soil pH <span class="req">*</span></label><input id="ph" name="ph" type="number" inputmode="decimal" min="3" max="11" step="0.1" required></div>
+              <div class="field"><label for="rainfall">Rainfall (mm) <span class="req">*</span></label><input id="rainfall" name="rainfall" type="number" inputmode="decimal" min="0" step="any" required></div>
+            </div>
+            <p id="crop-error" class="field-error" role="alert"></p>
+            <div class="form-actions"><button class="btn btn-primary" id="crop-btn" type="submit"><i data-lucide="search" aria-hidden="true"></i><span data-i18n="getRecommendations">Get recommendations</span></button></div>
+          </form>
+            <div id="crop-results" aria-live="polite"></div>
+            <form id="rotation-form" class="card" novalidate>
+            <h3 data-i18n="lastCrop">What did you grow last?</h3>
+            <div class="form-grid cols-3">
+              <div class="field"><label for="rot-prev">Previous crop <span class="req">*</span></label><select id="rot-prev" name="previous_crop" required></select></div>
+              <div class="field"><label for="rot-season">Next season</label><select id="rot-season" name="next_season"><option value="">Following season</option><option value="kharif">Kharif</option><option value="rabi">Rabi</option><option value="zaid">Zaid</option></select></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit" id="rotation-btn"><i data-lucide="repeat" aria-hidden="true"></i>Suggest next crop</button></div>
+          </form>
+            <div id="rotation-results" aria-live="polite"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ============================================================ CROP CYCLES -->
+      <section id="page-cycles" class="page" aria-labelledby="cycles-title">
+        <div class="page-header">
+          <h1 id="cycles-title" data-i18n="cropCycleTitle">Crop Lifecycle Tracker</h1>
+          <p>Track each crop from sowing to harvest and log field activities.</p>
+        </div>
+        <div data-guest-only class="notice"><i data-lucide="lock" aria-hidden="true"></i><div><p>Log in and add a land to track crop cycles.</p><a class="btn btn-secondary btn-sm" href="#/account">Log in</a></div></div>
+        <form id="cycle-form" class="card" novalidate data-auth-only>
+          <h2 class="card-title"><i data-lucide="sprout" aria-hidden="true"></i><span data-i18n="startNewCropCycle">Start new crop cycle</span></h2>
+          <div class="form-grid">
+            <div class="field"><label for="cycle-land-id">Land <span class="req">*</span></label><select id="cycle-land-id" name="land_id" required data-land-select></select></div>
+            <div class="field"><label for="cycle-crop">Crop <span class="req">*</span></label><select id="cycle-crop" name="crop" required></select></div>
+            <div class="field"><label for="cycle-season">Season <span class="req">*</span></label><select id="cycle-season" name="season" required><option value="kharif">Kharif (monsoon)</option><option value="rabi">Rabi (winter)</option><option value="zaid">Zaid (summer)</option></select></div>
+            <div class="field"><label for="cycle-sowing-date">Sowing date <span class="req">*</span></label><input id="cycle-sowing-date" name="sowing_date" type="date" required></div>
+          </div>
+          <p id="cycle-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="play" aria-hidden="true"></i><span data-i18n="startTracking">Start tracking</span></button></div>
+        </form>
+        <div id="cycles-container" data-auth-only></div>
+      </section>
+
+      <!-- ============================================================ PROFIT -->
+      <section id="page-profit" class="page" aria-labelledby="profit-title">
+        <div class="page-header">
+          <h1 id="profit-title">Yield &amp; Profit Estimate</h1>
+          <p>Enter your costs to see a realistic range of yield, income and profit. Ranges, not exact predictions.</p>
+        </div>
+        <form id="expense-form" class="card" novalidate>
+          <div class="form-grid cols-3">
+            <div class="field"><label for="exp-crop">Crop <span class="req">*</span></label><select id="exp-crop" name="crop" required></select></div>
+            <div class="field"><label for="exp-area">Area (acres) <span class="req">*</span></label><input id="exp-area" name="area_acres" type="number" inputmode="decimal" min="0.1" step="0.1" required></div>
+            <div class="field"><label for="exp-season">Season</label><select id="exp-season" name="season"><option value="">Not specified</option><option value="kharif">Kharif</option><option value="rabi">Rabi</option><option value="zaid">Zaid</option></select></div>
+          </div>
+          <h3 style="margin-top: 1.25rem;">Costs (Rs, for the whole area)</h3>
+          <div class="form-grid cols-3">
+            <div class="field"><label for="exp-seed">Seed</label><input id="exp-seed" name="seed_cost" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="exp-fertilizer">Fertilizer</label><input id="exp-fertilizer" name="fertilizer_cost" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="exp-pesticide">Plant protection</label><input id="exp-pesticide" name="pesticide_cost" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="exp-labor">Labour</label><input id="exp-labor" name="labor_cost" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="exp-irrigation">Irrigation</label><input id="exp-irrigation" name="irrigation_cost" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="field"><label for="exp-machinery">Machinery</label><input id="exp-machinery" name="machinery_cost" type="number" inputmode="numeric" min="0" step="1"></div>
+          </div>
+          <p id="expense-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary" type="submit" id="expense-btn"><i data-lucide="calculator" aria-hidden="true"></i>Estimate</button></div>
+        </form>
+        <div id="expense-results" aria-live="polite"></div>
+      </section>
+
+      <!-- ============================================================ MARKET -->
+      <section id="page-market" class="page" aria-labelledby="market-title">
+        <div class="page-header">
+          <h1 id="market-title" data-i18n="tileMarket">Market prices</h1>
+        </div>
+        <form id="market-form" data-step="ask" class="hidden" novalidate>
+          <h2 class="question"><label for="market-commodity" data-i18n="marketQ">Which crop's price do you want?</label></h2>
+          <select id="market-commodity" name="commodity" class="big-select"></select>
+          <details class="more-options">
+            <summary data-i18n="moreOptions">More options</summary>
+            <div class="field"><label for="market-state" data-i18n="stateLabel">State</label><select id="market-state" name="state" data-states data-allow-empty="All states"></select></div>
+          </details>
+          <div class="form-actions"><button class="btn btn-primary btn-big" type="submit" id="market-btn"><i data-lucide="indian-rupee" aria-hidden="true"></i><span data-i18n="showPrice">Show price</span></button></div>
+        </form>
+        <div id="market-step-answer" data-step="answer" class="hidden">
+          <div id="market-results" aria-live="polite"></div>
+          <p><a href="#/market/ask" class="small-link" id="market-change" data-i18n="changeCrop">Change crop</a></p>
+        </div>
+      </section>
+
+      <!-- ============================================================ SCHEMES -->
+      <section id="page-schemes" class="page" aria-labelledby="schemes-title">
+        <div class="page-header">
+          <h1 id="schemes-title" data-i18n="schemesTitle">Government Schemes</h1>
+          <p>Central government schemes for farmers. Scheme details change - always confirm on the official website before applying.</p>
+        </div>
+        <div class="card">
+          <div class="field"><label for="scheme-search">Search schemes</label><input type="search" id="scheme-search" placeholder="Name, ministry or benefit"></div>
+          <div class="chips" id="scheme-categories" role="group" aria-label="Filter by category" style="margin-top: 0.75rem;"></div>
+          <div class="form-actions"><button class="btn btn-secondary" id="eligibility-start" type="button"><i data-lucide="list-checks" aria-hidden="true"></i>Check my eligibility</button></div>
+        </div>
+        <p><strong id="scheme-count">0</strong> schemes shown. Information last reviewed: January 2025.</p>
+        <div id="schemes-grid" class="grid grid-2"></div>
+
+        <dialog id="eligibility-modal" aria-labelledby="eligibility-title">
+          <div class="dialog-head"><h2 id="eligibility-title">Eligibility check</h2><button class="btn btn-ghost icon-btn" type="button" id="eligibility-close" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <div class="dialog-body">
+            <div id="eligibility-progress" class="progress-steps" aria-hidden="true"></div>
+            <div id="eligibility-questions"></div>
+            <div id="eligibility-footer" class="form-actions">
+              <button class="btn btn-ghost" type="button" id="eligibility-prev">Back</button>
+              <button class="btn btn-primary" type="button" id="eligibility-next">Next</button>
+            </div>
+          </div>
+        </dialog>
+      </section>
+
+      <!-- ============================================================ EQUIPMENT -->
+      <section id="page-equipment" class="page" aria-labelledby="equipment-title">
+        <div class="page-header">
+          <h1 id="equipment-title">Equipment Rental</h1>
+          <p>List your machinery for neighbours to rent, or request equipment in your district.</p>
+        </div>
+        <div data-guest-only class="notice"><i data-lucide="lock" aria-hidden="true"></i><div><p>Log in to rent or list equipment.</p><a class="btn btn-secondary btn-sm" href="#/account">Log in</a></div></div>
+        <div data-auth-only>
+          <div class="tabs" role="tablist" aria-label="Equipment">
+            <button id="tab-eq-browse" role="tab" aria-selected="true" aria-controls="eq-browse" data-eq-tab="browse">Available</button>
+            <button id="tab-eq-bookings" role="tab" aria-selected="false" aria-controls="eq-bookings" data-eq-tab="bookings">Bookings</button>
+            <button id="tab-eq-list" role="tab" aria-selected="false" aria-controls="eq-list" data-eq-tab="list">List my equipment</button>
+          </div>
+          <div id="eq-browse" role="tabpanel" aria-labelledby="tab-eq-browse"><div id="equipment-list"></div></div>
+          <div id="eq-bookings" role="tabpanel" aria-labelledby="tab-eq-bookings" class="hidden"><div id="bookings-list"></div></div>
+          <div id="eq-list" role="tabpanel" aria-labelledby="tab-eq-list" class="hidden">
+            <form id="equipment-form" class="card" novalidate>
+              <div class="form-grid">
+                <div class="field"><label for="eq-name">Name <span class="req">*</span></label><input id="eq-name" name="name" required maxlength="80" placeholder="e.g. 45 HP tractor with rotavator"></div>
+                <div class="field"><label for="eq-category">Type <span class="req">*</span></label><select id="eq-category" name="category" required><option value="tractor">Tractor</option><option value="harvester">Harvester</option><option value="sprayer">Sprayer</option><option value="tiller">Tiller / rotavator</option><option value="seed_drill">Seed drill</option><option value="pump">Water pump</option><option value="other">Other</option></select></div>
+                <div class="field"><label for="eq-rate">Rate per day (Rs) <span class="req">*</span></label><input id="eq-rate" name="rate_per_day" type="number" inputmode="numeric" min="1" required></div>
+                <div class="field full"><label for="eq-desc">Description</label><textarea id="eq-desc" name="description" maxlength="1000"></textarea></div>
+              </div>
+              <p id="equipment-error" class="field-error" role="alert"></p>
+              <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="plus" aria-hidden="true"></i>List equipment</button></div>
+            </form>
+          </div>
+        </div>
+        <dialog id="booking-modal" aria-labelledby="booking-title">
+          <div class="dialog-head"><h2 id="booking-title">Request booking</h2><button class="btn btn-ghost icon-btn" type="button" data-close-dialog aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <form id="booking-form" class="dialog-body" novalidate>
+            <p id="booking-equipment-name"></p>
+            <div class="form-grid">
+              <div class="field"><label for="booking-start">From <span class="req">*</span></label><input id="booking-start" name="start_date" type="date" required></div>
+              <div class="field"><label for="booking-end">To <span class="req">*</span></label><input id="booking-end" name="end_date" type="date" required></div>
+              <div class="field full"><label for="booking-message">Message to owner</label><textarea id="booking-message" name="message" maxlength="500"></textarea></div>
+            </div>
+            <p id="booking-error" class="field-error" role="alert"></p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Send request</button></div>
+          </form>
+        </dialog>
+      </section>
+
+      <!-- ============================================================ INPUTS -->
+      <section id="page-inputs" class="page" aria-labelledby="inputs-title">
+        <div class="page-header">
+          <h1 id="inputs-title">Farm Inputs</h1>
+          <p>Request seeds, fertilizer and other inputs. Requests only - no payment is taken in the app.</p>
+        </div>
+        <div class="notice"><i data-lucide="info" aria-hidden="true"></i><div><p><span class="notice-label">Sample catalogue.</span> Generic input categories for demonstration. No brands or prices; a dealer would confirm price and availability.</p></div></div>
+        <div data-guest-only class="notice"><i data-lucide="lock" aria-hidden="true"></i><div><p>Log in to place an order request.</p><a class="btn btn-secondary btn-sm" href="#/account">Log in</a></div></div>
+        <form id="order-form" novalidate>
+          <div id="catalog-list" class="card"></div>
+          <div class="card" data-auth-only>
+            <div class="field"><label for="order-note">Note for the dealer</label><textarea id="order-note" name="note" maxlength="500"></textarea></div>
+            <p id="order-error" class="field-error" role="alert"></p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="send" aria-hidden="true"></i>Send order request</button></div>
+          </div>
+        </form>
+        <div data-auth-only><h2>My order requests</h2><div id="orders-list"></div></div>
+      </section>
+
+      <!-- ============================================================ STORAGE -->
+      <section id="page-storage" class="page" aria-labelledby="storage-title">
+        <div class="page-header">
+          <h1 id="storage-title">Storage Tracker</h1>
+          <p>Record stored produce and get reminders before its expected safe storage life ends.</p>
+        </div>
+        <div data-guest-only class="notice"><i data-lucide="lock" aria-hidden="true"></i><div><p>Log in to track stored produce.</p><a class="btn btn-secondary btn-sm" href="#/account">Log in</a></div></div>
+        <form id="storage-form" class="card" novalidate data-auth-only>
+          <h2 class="card-title"><i data-lucide="warehouse" aria-hidden="true"></i>Add stored lot</h2>
+          <div class="form-grid cols-3">
+            <div class="field"><label for="lot-crop">Crop <span class="req">*</span></label><select id="lot-crop" name="crop" required></select></div>
+            <div class="field"><label for="lot-qty">Quantity (kg) <span class="req">*</span></label><input id="lot-qty" name="quantity_kg" type="number" inputmode="decimal" min="1" required></div>
+            <div class="field"><label for="lot-type">Storage type <span class="req">*</span></label><select id="lot-type" name="storage_type"><option value="ambient">Home / ambient</option><option value="warehouse">Warehouse</option><option value="silo">Silo / bin</option><option value="cold">Cold storage</option></select></div>
+            <div class="field"><label for="lot-location">Location <span class="req">*</span></label><input id="lot-location" name="location" maxlength="120" required placeholder="e.g. Village godown"></div>
+            <div class="field"><label for="lot-date">Stored on <span class="req">*</span></label><input id="lot-date" name="stored_on" type="date" required></div>
+            <div class="field"><label for="lot-note">Note</label><input id="lot-note" name="note" maxlength="500"></div>
+          </div>
+          <p id="storage-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="plus" aria-hidden="true"></i>Add lot</button></div>
+        </form>
+        <div id="storage-list" data-auth-only></div>
+      </section>
+
+      <!-- ============================================================ COMPLAINTS -->
+      <section id="page-complaints" class="page" aria-labelledby="complaints-title">
+        <div class="page-header">
+          <h1 id="complaints-title" data-i18n="complaintsTitle">Complaints</h1>
+          <p data-i18n="complaintsDesc">Report problems with water, seeds, subsidies or services to your district agriculture office.</p>
+        </div>
+        <div data-guest-only class="notice"><i data-lucide="lock" aria-hidden="true"></i><div><p>Log in to submit and track complaints.</p><a class="btn btn-secondary btn-sm" href="#/account">Log in</a></div></div>
+        <form id="complaint-form" class="card" novalidate data-auth-only>
+          <h2 class="card-title"><i data-lucide="message-square-warning" aria-hidden="true"></i><span data-i18n="submitNewComplaint">Submit new complaint</span></h2>
+          <div class="form-grid">
+            <div class="field"><label for="complaint-category"><span data-i18n="category">Category</span> <span class="req">*</span></label>
+              <select id="complaint-category" name="category" required>
+                <option value="">Select category</option><option value="water">Water / irrigation</option><option value="seeds">Seed quality</option><option value="fertilizer">Fertilizer</option>
+                <option value="pests">Pest / disease</option><option value="market">Market price</option><option value="subsidy">Subsidy / scheme</option><option value="land">Land dispute</option>
+                <option value="equipment">Equipment</option><option value="other">Other</option>
+              </select></div>
+            <div class="field"><label for="complaint-urgency" data-i18n="urgency">Urgency</label><select id="complaint-urgency" name="urgency"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+            <div class="field full"><label for="complaint-subject"><span data-i18n="subject">Subject</span> <span class="req">*</span></label><input id="complaint-subject" name="subject" maxlength="150" required></div>
+            <div class="field full"><label for="complaint-description"><span data-i18n="description">Description</span> <span class="req">*</span></label><textarea id="complaint-description" name="description" maxlength="3000" required></textarea><span class="hint">At least 10 characters.</span></div>
+          </div>
+          <p id="complaint-error" class="field-error" role="alert"></p>
+          <div class="form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="send" aria-hidden="true"></i><span data-i18n="submitComplaint">Submit complaint</span></button></div>
+        </form>
+        <div data-auth-only><h2 data-i18n="myComplaints">My complaints</h2><div id="my-complaints-container"></div></div>
+      </section>
+
+      <!-- ============================================================ ADMIN -->
+      <section id="page-admin" class="page" aria-labelledby="admin-title">
+        <div class="page-header">
+          <h1 id="admin-title" data-i18n="adminTitle">Officer Dashboard</h1>
+          <p data-i18n="adminDesc">District complaints and farmer statistics.</p>
+        </div>
+        <div id="admin-auth-section" class="notice">
+          <i data-lucide="shield" aria-hidden="true"></i>
+          <div><p>This page is for district agriculture officers. Log in with the officer account issued by your administrator.</p>
+            <a class="btn btn-secondary btn-sm" href="#/account">Go to login</a></div>
+        </div>
+        <div id="admin-dashboard" class="hidden">
+          <div class="card">
+            <h2><span id="admin-district-name">-</span> district</h2>
+            <p class="muted" id="admin-officer-id"></p>
+            <div class="grid grid-4">
+              <div class="stat"><span class="value" id="admin-total-farmers">0</span><span class="label">Farmers</span></div>
+              <div class="stat"><span class="value" id="admin-total-area">0</span><span class="label">Acres</span></div>
+              <div class="stat"><span class="value" id="admin-pending-complaints">0</span><span class="label">Pending</span></div>
+              <div class="stat"><span class="value" id="admin-resolved-complaints">0</span><span class="label">Resolved</span></div>
+            </div>
+          </div>
+          <h2 style="margin-top: 1rem;">Farmer verification requests</h2>
+          <p class="muted text-sm">Approve only after checking that the card is readable and its values match. Verified means your soil health card was submitted and reviewed by your district agriculture officer. It is not proof of land ownership.</p>
+          <div id="admin-verification-container"></div>
+          <div class="chips" role="group" aria-label="Filter complaints" id="admin-filters">
+            <button class="chip" type="button" data-admin-filter="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-admin-filter="pending" aria-pressed="false">Pending</button>
+            <button class="chip" type="button" data-admin-filter="in-progress" aria-pressed="false">In progress</button>
+            <button class="chip" type="button" data-admin-filter="resolved" aria-pressed="false">Resolved</button>
+          </div>
+          <h2 style="margin-top: 1rem;" data-i18n="districtComplaints">District complaints</h2>
+          <div id="admin-complaints-container"></div>
+          <h2 style="margin-top: 1.5rem;">Registered farmers</h2>
+          <div id="admin-farmers-container"></div>
+        </div>
+        <dialog id="resolve-modal" aria-labelledby="resolve-title">
+          <div class="dialog-head"><h2 id="resolve-title">Resolve complaint</h2><button class="btn btn-ghost icon-btn" type="button" data-close-dialog aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <form id="resolve-form" class="dialog-body" novalidate>
+            <div class="field"><label for="resolve-response">Response to the farmer <span class="req">*</span></label><textarea id="resolve-response" name="admin_response" required maxlength="3000"></textarea></div>
+            <p id="resolve-error" class="field-error" role="alert"></p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Mark resolved</button></div>
+          </form>
+        </dialog>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="#/home" data-nav="home"><i data-lucide="house" aria-hidden="true"></i><span data-i18n="navHome">Home</span></a>
+    <button type="button" id="help-btn" aria-haspopup="dialog" aria-controls="help-dialog"><i data-lucide="circle-help" aria-hidden="true"></i><span data-i18n="navHelp">Help</span></button>
+    <button type="button" id="more-btn" aria-expanded="false" aria-controls="more-sheet"><i data-lucide="menu" aria-hidden="true"></i><span data-i18n="navMore">More</span></button>
+  </nav>
+  <div id="sheet-backdrop" class="sheet-backdrop"></div>
+  <div id="more-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="more-title">
+    <div class="sheet-header"><h2 id="more-title" data-i18n="navMore">More</h2><button class="btn btn-ghost icon-btn" type="button" id="more-close" aria-label="Close" data-i18n-label="close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <div id="sheet-nav"></div>
+  </div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-head"><h2 id="help-title" data-i18n="navHelp">Help</h2><button class="btn btn-ghost icon-btn" type="button" data-close-dialog aria-label="Close" data-i18n-label="close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <div class="dialog-body">
+      <p class="notice-label" data-i18n="helpTip">Tip</p><p id="help-tip"></p>
+      <p class="notice-label" data-i18n="helpExample">Example</p><p id="help-example"></p>
+      <p class="small-print"><a href="#/start" id="help-guide-link" data-i18n="showGuide">Show the guide again</a></p>
+    </div>
+  </dialog>
+
+  <dialog id="basis-dialog" aria-labelledby="basis-title">
+    <div class="dialog-head"><h2 id="basis-title"></h2><button class="btn btn-ghost icon-btn" type="button" data-close-dialog aria-label="Close" data-i18n-label="close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <div class="dialog-body"><p id="basis-text"></p></div>
+  </dialog>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-body guide">
+      <p class="step-hint" id="guide-step"></p>
+      <div class="guide-icon" id="guide-icon"></div>
+      <h2 id="guide-title"></h2>
+      <p id="guide-text"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" id="guide-skip" data-i18n="skip">Skip</button>
+        <button class="btn btn-primary" type="button" id="guide-next" data-i18n="next">Next</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

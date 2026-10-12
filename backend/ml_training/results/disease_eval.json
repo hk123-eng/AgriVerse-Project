@@ -1,0 +1,376 @@
+{
+  "model": "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+  "thresholds": {
+    "high": 0.85,
+    "medium": 0.6
+  },
+  "plantvillage_lab": {
+    "images": 760,
+    "quality_passed": 726,
+    "rejected_as_unfamiliar": 6,
+    "quality_pass_rate": 0.955,
+    "quality_rejections": {
+      "low_contrast": 12,
+      "no_plant": 12,
+      "blurry": 9,
+      "noise": 1
+    },
+    "top1_accuracy": 0.949,
+    "top3_accuracy": 0.994,
+    "healthy_vs_diseased_accuracy": 0.993,
+    "crop_accuracy": 0.975,
+    "answered_rate": 0.959,
+    "inconclusive_rate": 0.041,
+    "accuracy_when_answered": 0.964,
+    "wrong_diagnosis_rate_when_answered": 0.036,
+    "accuracy_high_confidence": 0.98,
+    "high_confidence_share": 0.886,
+    "per_class_top1": {
+      "Apple Scab": {
+        "correct": 18,
+        "n": 20
+      },
+      "Apple with Black Rot": {
+        "correct": 19,
+        "n": 20
+      },
+      "Bell Pepper with Bacterial Spot": {
+        "correct": 20,
+        "n": 20
+      },
+      "Cedar Apple Rust": {
+        "correct": 17,
+        "n": 18
+      },
+      "Cherry with Powdery Mildew": {
+        "correct": 18,
+        "n": 18
+      },
+      "Corn (Maize) with Cercospora and Gray Leaf Spot": {
+        "correct": 18,
+        "n": 20
+      },
+      "Corn (Maize) with Common Rust": {
+        "correct": 20,
+        "n": 20
+      },
+      "Corn (Maize) with Northern Leaf Blight": {
+        "correct": 18,
+        "n": 19
+      },
+      "Grape with Black Rot": {
+        "correct": 19,
+        "n": 20
+      },
+      "Grape with Esca (Black Measles)": {
+        "correct": 20,
+        "n": 20
+      },
+      "Grape with Isariopsis Leaf Spot": {
+        "correct": 19,
+        "n": 20
+      },
+      "Healthy Apple": {
+        "correct": 18,
+        "n": 20
+      },
+      "Healthy Bell Pepper Plant": {
+        "correct": 20,
+        "n": 20
+      },
+      "Healthy Blueberry Plant": {
+        "correct": 20,
+        "n": 20
+      },
+      "Healthy Cherry Plant": {
+        "correct": 20,
+        "n": 20
+      },
+      "Healthy Corn (Maize) Plant": {
+        "correct": 14,
+        "n": 14
+      },
+      "Healthy Grape Plant": {
+        "correct": 20,
+        "n": 20
+      },
+      "Healthy Peach Plant": {
+        "correct": 13,
+        "n": 13
+      },
+      "Healthy Potato Plant": {
+        "correct": 17,
+        "n": 20
+      },
+      "Healthy Raspberry Plant": {
+        "correct": 19,
+        "n": 20
+      },
+      "Healthy Soybean Plant": {
+        "correct": 19,
+        "n": 20
+      },
+      "Healthy Strawberry Plant": {
+        "correct": 20,
+        "n": 20
+      },
+      "Healthy Tomato Plant": {
+        "correct": 19,
+        "n": 19
+      },
+      "Orange with Citrus Greening": {
+        "correct": 16,
+        "n": 16
+      },
+      "Peach with Bacterial Spot": {
+        "correct": 19,
+        "n": 19
+      },
+      "Potato with Early Blight": {
+        "correct": 20,
+        "n": 20
+      },
+      "Potato with Late Blight": {
+        "correct": 17,
+        "n": 20
+      },
+      "Squash with Powdery Mildew": {
+        "correct": 19,
+        "n": 19
+      },
+      "Strawberry with Leaf Scorch": {
+        "correct": 18,
+        "n": 19
+      },
+      "Tomato Mosaic Virus": {
+        "correct": 19,
+        "n": 20
+      },
+      "Tomato Yellow Leaf Curl Virus": {
+        "correct": 16,
+        "n": 16
+      },
+      "Tomato with Bacterial Spot": {
+        "correct": 20,
+        "n": 20
+      },
+      "Tomato with Early Blight": {
+        "correct": 15,
+        "n": 20
+      },
+      "Tomato with Late Blight": {
+        "correct": 15,
+        "n": 17
+      },
+      "Tomato with Leaf Mold": {
+        "correct": 18,
+        "n": 20
+      },
+      "Tomato with Septoria Leaf Spot": {
+        "correct": 16,
+        "n": 19
+      },
+      "Tomato with Spider Mites or Two-spotted Spider Mite": {
+        "correct": 20,
+        "n": 20
+      },
+      "Tomato with Target Spot": {
+        "correct": 16,
+        "n": 20
+      }
+    }
+  },
+  "plantdoc_field_crops": {
+    "images": 451,
+    "quality_passed": 351,
+    "rejected_as_unfamiliar": 242,
+    "quality_pass_rate": 0.778,
+    "quality_rejections": {
+      "no_plant": 3,
+      "low_resolution": 80,
+      "blurry": 17
+    },
+    "top1_accuracy": 0.339,
+    "top3_accuracy": 0.593,
+    "healthy_vs_diseased_accuracy": 0.855,
+    "crop_accuracy": 0.536,
+    "answered_rate": 0.293,
+    "inconclusive_rate": 0.707,
+    "accuracy_when_answered": 0.534,
+    "wrong_diagnosis_rate_when_answered": 0.466,
+    "accuracy_high_confidence": 0.573,
+    "high_confidence_share": 0.254,
+    "per_class_top1": {
+      "Apple Scab": {
+        "correct": 4,
+        "n": 11
+      },
+      "Bell Pepper with Bacterial Spot": {
+        "correct": 6,
+        "n": 12
+      },
+      "Cedar Apple Rust": {
+        "correct": 3,
+        "n": 10
+      },
+      "Corn (Maize) with Cercospora and Gray Leaf Spot": {
+        "correct": 3,
+        "n": 4
+      },
+      "Corn (Maize) with Common Rust": {
+        "correct": 3,
+        "n": 10
+      },
+      "Corn (Maize) with Northern Leaf Blight": {
+        "correct": 2,
+        "n": 12
+      },
+      "Grape with Black Rot": {
+        "correct": 0,
+        "n": 8
+      },
+      "Healthy Apple": {
+        "correct": 2,
+        "n": 10
+      },
+      "Healthy Bell Pepper Plant": {
+        "correct": 4,
+        "n": 9
+      },
+      "Healthy Blueberry Plant": {
+        "correct": 13,
+        "n": 21
+      },
+      "Healthy Cherry Plant": {
+        "correct": 0,
+        "n": 17
+      },
+      "Healthy Grape Plant": {
+        "correct": 10,
+        "n": 14
+      },
+      "Healthy Peach Plant": {
+        "correct": 1,
+        "n": 10
+      },
+      "Healthy Raspberry Plant": {
+        "correct": 7,
+        "n": 17
+      },
+      "Healthy Soybean Plant": {
+        "correct": 0,
+        "n": 18
+      },
+      "Healthy Strawberry Plant": {
+        "correct": 24,
+        "n": 30
+      },
+      "Healthy Tomato Plant": {
+        "correct": 0,
+        "n": 19
+      },
+      "Potato with Early Blight": {
+        "correct": 2,
+        "n": 15
+      },
+      "Potato with Late Blight": {
+        "correct": 1,
+        "n": 7
+      },
+      "Squash with Powdery Mildew": {
+        "correct": 2,
+        "n": 6
+      },
+      "Tomato Mosaic Virus": {
+        "correct": 2,
+        "n": 19
+      },
+      "Tomato Yellow Leaf Curl Virus": {
+        "correct": 3,
+        "n": 9
+      },
+      "Tomato with Bacterial Spot": {
+        "correct": 0,
+        "n": 11
+      },
+      "Tomato with Early Blight": {
+        "correct": 7,
+        "n": 16
+      },
+      "Tomato with Late Blight": {
+        "correct": 7,
+        "n": 12
+      },
+      "Tomato with Leaf Mold": {
+        "correct": 3,
+        "n": 9
+      },
+      "Tomato with Septoria Leaf Spot": {
+        "correct": 10,
+        "n": 15
+      }
+    }
+  },
+  "plantdoc_unmapped_categories": {},
+  "bad_images": {
+    "blurry": {
+      "images": 30,
+      "quality_passed": 0,
+      "rejected_as_unfamiliar": 0,
+      "quality_pass_rate": 0.0,
+      "quality_rejections": {
+        "blurry": 26,
+        "low_contrast": 4
+      },
+      "tiers_of_passed": {},
+      "answered_rate_of_all": 0.0
+    },
+    "dark": {
+      "images": 30,
+      "quality_passed": 0,
+      "rejected_as_unfamiliar": 0,
+      "quality_pass_rate": 0.0,
+      "quality_rejections": {
+        "too_dark": 30
+      },
+      "tiers_of_passed": {},
+      "answered_rate_of_all": 0.0
+    },
+    "noise": {
+      "images": 30,
+      "quality_passed": 0,
+      "rejected_as_unfamiliar": 0,
+      "quality_pass_rate": 0.0,
+      "quality_rejections": {
+        "noise": 30
+      },
+      "tiers_of_passed": {},
+      "answered_rate_of_all": 0.0
+    },
+    "non_plant_photo_crops": {
+      "images": 30,
+      "quality_passed": 23,
+      "rejected_as_unfamiliar": 23,
+      "quality_pass_rate": 0.767,
+      "quality_rejections": {
+        "no_plant": 7
+      },
+      "tiers_of_passed": {
+        "low": 23
+      },
+      "answered_rate_of_all": 0.0
+    },
+    "flower_photo_crops": {
+      "images": 21,
+      "quality_passed": 21,
+      "rejected_as_unfamiliar": 21,
+      "quality_pass_rate": 1.0,
+      "quality_rejections": {},
+      "tiers_of_passed": {
+        "low": 21
+      },
+      "answered_rate_of_all": 0.0
+    }
+  },
+  "seconds": 67.3
+}

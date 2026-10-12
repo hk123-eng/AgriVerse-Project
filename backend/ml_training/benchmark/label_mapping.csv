@@ -1,0 +1,69 @@
+source,source_label,our_label,note
+plantvillage,Apple___Apple_scab,Apple Scab,"same class, same index order as model_labels.json"
+plantvillage,Apple___Black_rot,Apple with Black Rot,"same class, same index order as model_labels.json"
+plantvillage,Apple___Cedar_apple_rust,Cedar Apple Rust,"same class, same index order as model_labels.json"
+plantvillage,Apple___healthy,Healthy Apple,"same class, same index order as model_labels.json"
+plantvillage,Blueberry___healthy,Healthy Blueberry Plant,"same class, same index order as model_labels.json"
+plantvillage,Cherry_(including_sour)___Powdery_mildew,Cherry with Powdery Mildew,"same class, same index order as model_labels.json"
+plantvillage,Cherry_(including_sour)___healthy,Healthy Cherry Plant,"same class, same index order as model_labels.json"
+plantvillage,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn (Maize) with Cercospora and Gray Leaf Spot,"same class, same index order as model_labels.json"
+plantvillage,Corn_(maize)___Common_rust_,Corn (Maize) with Common Rust,"same class, same index order as model_labels.json"
+plantvillage,Corn_(maize)___Northern_Leaf_Blight,Corn (Maize) with Northern Leaf Blight,"same class, same index order as model_labels.json"
+plantvillage,Corn_(maize)___healthy,Healthy Corn (Maize) Plant,"same class, same index order as model_labels.json"
+plantvillage,Grape___Black_rot,Grape with Black Rot,"same class, same index order as model_labels.json"
+plantvillage,Grape___Esca_(Black_Measles),Grape with Esca (Black Measles),"same class, same index order as model_labels.json"
+plantvillage,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),Grape with Isariopsis Leaf Spot,"same class, same index order as model_labels.json"
+plantvillage,Grape___healthy,Healthy Grape Plant,"same class, same index order as model_labels.json"
+plantvillage,Orange___Haunglongbing_(Citrus_greening),Orange with Citrus Greening,"same class, same index order as model_labels.json"
+plantvillage,Peach___Bacterial_spot,Peach with Bacterial Spot,"same class, same index order as model_labels.json"
+plantvillage,Peach___healthy,Healthy Peach Plant,"same class, same index order as model_labels.json"
+plantvillage,"Pepper,_bell___Bacterial_spot",Bell Pepper with Bacterial Spot,"same class, same index order as model_labels.json"
+plantvillage,"Pepper,_bell___healthy",Healthy Bell Pepper Plant,"same class, same index order as model_labels.json"
+plantvillage,Potato___Early_blight,Potato with Early Blight,"same class, same index order as model_labels.json"
+plantvillage,Potato___Late_blight,Potato with Late Blight,"same class, same index order as model_labels.json"
+plantvillage,Potato___healthy,Healthy Potato Plant,"same class, same index order as model_labels.json"
+plantvillage,Raspberry___healthy,Healthy Raspberry Plant,"same class, same index order as model_labels.json"
+plantvillage,Soybean___healthy,Healthy Soybean Plant,"same class, same index order as model_labels.json"
+plantvillage,Squash___Powdery_mildew,Squash with Powdery Mildew,"same class, same index order as model_labels.json"
+plantvillage,Strawberry___Leaf_scorch,Strawberry with Leaf Scorch,"same class, same index order as model_labels.json"
+plantvillage,Strawberry___healthy,Healthy Strawberry Plant,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Bacterial_spot,Tomato with Bacterial Spot,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Early_blight,Tomato with Early Blight,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Late_blight,Tomato with Late Blight,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Leaf_Mold,Tomato with Leaf Mold,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Septoria_leaf_spot,Tomato with Septoria Leaf Spot,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Spider_mites Two-spotted_spider_mite,Tomato with Spider Mites or Two-spotted Spider Mite,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Target_Spot,Tomato with Target Spot,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Tomato_Yellow_Leaf_Curl_Virus,Tomato Yellow Leaf Curl Virus,"same class, same index order as model_labels.json"
+plantvillage,Tomato___Tomato_mosaic_virus,Tomato Mosaic Virus,"same class, same index order as model_labels.json"
+plantvillage,Tomato___healthy,Healthy Tomato Plant,"same class, same index order as model_labels.json"
+plantdoc,apple scab leaf,Apple Scab,
+plantdoc,apple leaf,Healthy Apple,
+plantdoc,apple rust leaf,Cedar Apple Rust,PlantDoc apple rust = cedar apple rust (Gymnosporangium)
+plantdoc,bell_pepper leaf,Healthy Bell Pepper Plant,
+plantdoc,bell_pepper leaf spot,Bell Pepper with Bacterial Spot,
+plantdoc,blueberry leaf,Healthy Blueberry Plant,
+plantdoc,cherry leaf,Healthy Cherry Plant,
+plantdoc,corn gray leaf spot,Corn (Maize) with Cercospora and Gray Leaf Spot,
+plantdoc,corn leaf blight,Corn (Maize) with Northern Leaf Blight,"PlantDoc ""Corn leaf blight"" taken as Northern Leaf Blight (PlantDoc paper lists it as northern leaf blight)"
+plantdoc,corn rust leaf,Corn (Maize) with Common Rust,
+plantdoc,peach leaf,Healthy Peach Plant,
+plantdoc,potato leaf,Healthy Potato Plant,
+plantdoc,potato leaf early blight,Potato with Early Blight,
+plantdoc,potato leaf late blight,Potato with Late Blight,
+plantdoc,raspberry leaf,Healthy Raspberry Plant,
+plantdoc,soyabean leaf,Healthy Soybean Plant,
+plantdoc,soybean leaf,Healthy Soybean Plant,
+plantdoc,squash powdery mildew leaf,Squash with Powdery Mildew,
+plantdoc,strawberry leaf,Healthy Strawberry Plant,
+plantdoc,tomato early blight leaf,Tomato with Early Blight,
+plantdoc,tomato septoria leaf spot,Tomato with Septoria Leaf Spot,
+plantdoc,tomato leaf,Healthy Tomato Plant,
+plantdoc,tomato leaf bacterial spot,Tomato with Bacterial Spot,
+plantdoc,tomato leaf late blight,Tomato with Late Blight,
+plantdoc,tomato leaf mosaic virus,Tomato Mosaic Virus,
+plantdoc,tomato leaf yellow virus,Tomato Yellow Leaf Curl Virus,"PlantDoc ""yellow virus"" = tomato yellow leaf curl virus"
+plantdoc,tomato mold leaf,Tomato with Leaf Mold,
+plantdoc,tomato two spotted spider mites leaf,Tomato with Spider Mites or Two-spotted Spider Mite,
+plantdoc,grape leaf,Healthy Grape Plant,
+plantdoc,grape leaf black rot,Grape with Black Rot,

@@ -1,0 +1,63 @@
+{
+ "_comment": "Pre-registered settings for docs/DISEASE_MODEL_SELECTION.md. rule_sha256 fingerprints the rule text.",
+ "rule_sha256": "c6b186e70bd453e24948e9189f08160001940e683889a1f8d482bd6d3a01cf6f",
+ "targets": {
+  "answer_accuracy": 0.85,
+  "high_accuracy": 0.95,
+  "min_answered_val": 30
+ },
+ "ood_percentile": 2,
+ "bootstrap": {
+  "n": 2000,
+  "seed": 7
+ },
+ "latency_limit_s": 3.0,
+ "candidates": {
+  "a_baseline": {
+   "spec": "hf:linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+   "params": 2272550,
+   "can_win": false,
+   "license_ok": false,
+   "license_note": "weights: license 'other' with no license text on the model card; training data: Kaggle 'New Plant Diseases Dataset' (license not verified). Kept as the reference and fallback."
+  },
+  "b_mobilenetv2": {
+   "spec": "timm:<checkpoints>/b_mobilenetv2",
+   "arch": "mobilenetv2_100",
+   "params": 2272550,
+   "can_win": true,
+   "license_ok": true,
+   "license_note": "start weights timm/mobilenetv2_100.ra_in1k Apache-2.0; data PlantVillage CC BY-SA 3.0 + PlantDoc CC BY 4.0 (FieldPlant only if its license is confirmed)"
+  },
+  "c_efficientnet_b0": {
+   "spec": "timm:<checkpoints>/c_efficientnet_b0",
+   "arch": "efficientnet_b0",
+   "params": 4056226,
+   "can_win": true,
+   "license_ok": true,
+   "license_note": "start weights timm/efficientnet_b0.ra_in1k Apache-2.0; data PlantVillage CC BY-SA 3.0 + PlantDoc CC BY 4.0 (FieldPlant only if its license is confirmed)"
+  },
+  "c_convnext_tiny": {
+   "spec": "timm:<checkpoints>/c_convnext_tiny",
+   "arch": "convnext_tiny",
+   "params": 27849350,
+   "can_win": true,
+   "license_ok": true,
+   "license_note": "start weights timm/convnext_tiny.fb_in1k Apache-2.0; data PlantVillage CC BY-SA 3.0 + PlantDoc CC BY 4.0 (FieldPlant only if its license is confirmed)"
+  },
+  "c_deit_small": {
+   "spec": "timm:<checkpoints>/c_deit_small",
+   "arch": "deit_small_patch16_224",
+   "params": 21680294,
+   "can_win": true,
+   "license_ok": true,
+   "license_note": "start weights timm/deit_small_patch16_224.fb_in1k Apache-2.0; data PlantVillage CC BY-SA 3.0 + PlantDoc CC BY 4.0 (FieldPlant only if its license is confirmed)"
+  },
+  "d_clip": {
+   "spec": "clip:openai/clip-vit-base-patch32",
+   "params": 151277313,
+   "can_win": false,
+   "license_ok": true,
+   "license_note": "MIT (github.com/openai/CLIP); zero-shot reference only"
+  }
+ }
+}

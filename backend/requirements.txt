@@ -1,0 +1,36 @@
+# Verified to install and run together on Python 3.11 (Windows 11, CPU) - see README "Setup".
+# Python 3.13 is NOT supported by torch 2.4.1.
+
+# Core API
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+pydantic==2.9.2
+sqlalchemy==2.0.35
+httpx==0.28.1
+
+# Auth
+python-jose[cryptography]==3.3.0
+bcrypt==4.2.0
+
+# Images / heuristics
+pillow==10.4.0
+numpy==2.4.6
+opencv-python==5.0.0.93          # required by rapidocr; do not also install opencv-python-headless
+
+# Disease classifier + Grad-CAM (CPU wheels from PyPI)
+torch==2.4.1
+torchvision==0.19.1
+transformers==4.44.2
+huggingface_hub==0.36.2
+grad-cam==1.5.4
+
+# Soil report extraction
+pypdf==6.20.0
+pypdfium2==5.14.0
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.31.0
+
+# Crop model training / inference
+scikit-learn==1.9.1
+joblib==1.6.0

@@ -1,0 +1,182 @@
+{
+ "a_baseline": {
+  "spec": "hf:linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification",
+  "machine": "AMD Ryzen 5 8640HS w/ Radeon 760M Graphics, 6 torch threads",
+  "median_s_all_threads": 0.181,
+  "median_s_2_threads": 0.174,
+  "all_threads": {
+   "median_s": 0.181,
+   "p90_s": 0.185,
+   "parts_median_s": {
+    "quality_gate": 0.035,
+    "preprocess": 0.071,
+    "forward": 0.018,
+    "gradcam": 0.053
+   },
+   "params": 2272550,
+   "fp32_size_mb": 9.1,
+   "rss_model_loaded_mb": 28.2,
+   "rss_peak_mb": 730.2
+  },
+  "two_threads": {
+   "median_s": 0.174,
+   "p90_s": 0.183,
+   "parts_median_s": {
+    "quality_gate": 0.033,
+    "preprocess": 0.066,
+    "forward": 0.018,
+    "gradcam": 0.056
+   },
+   "params": 2272550,
+   "fp32_size_mb": 9.1,
+   "rss_model_loaded_mb": -1.8,
+   "rss_peak_mb": 787.4
+  },
+  "measured": "2026-10-11 22:13",
+  "note": "real weights"
+ },
+ "b_mobilenetv2": {
+  "spec": "timm-arch:mobilenetv2_100",
+  "machine": "AMD Ryzen 5 8640HS w/ Radeon 760M Graphics, 6 torch threads",
+  "median_s_all_threads": 0.15,
+  "median_s_2_threads": 0.141,
+  "all_threads": {
+   "median_s": 0.15,
+   "p90_s": 0.193,
+   "parts_median_s": {
+    "quality_gate": 0.039,
+    "preprocess": 0.049,
+    "forward": 0.016,
+    "gradcam": 0.05
+   },
+   "params": 2272550,
+   "fp32_size_mb": 9.1,
+   "rss_model_loaded_mb": 11.7,
+   "rss_peak_mb": 767.1
+  },
+  "two_threads": {
+   "median_s": 0.141,
+   "p90_s": 0.153,
+   "parts_median_s": {
+    "quality_gate": 0.033,
+    "preprocess": 0.044,
+    "forward": 0.014,
+    "gradcam": 0.05
+   },
+   "params": 2272550,
+   "fp32_size_mb": 9.1,
+   "rss_model_loaded_mb": -0.9,
+   "rss_peak_mb": 766.0
+  },
+  "measured": "2026-10-11 22:13",
+  "note": "random weights of the same architecture"
+ },
+ "c_efficientnet_b0": {
+  "spec": "timm-arch:efficientnet_b0",
+  "machine": "AMD Ryzen 5 8640HS w/ Radeon 760M Graphics, 6 torch threads",
+  "median_s_all_threads": 0.183,
+  "median_s_2_threads": 0.178,
+  "all_threads": {
+   "median_s": 0.183,
+   "p90_s": 0.227,
+   "parts_median_s": {
+    "quality_gate": 0.04,
+    "preprocess": 0.052,
+    "forward": 0.019,
+    "gradcam": 0.071
+   },
+   "params": 4056226,
+   "fp32_size_mb": 16.2,
+   "rss_model_loaded_mb": -1.2,
+   "rss_peak_mb": 806.6
+  },
+  "two_threads": {
+   "median_s": 0.178,
+   "p90_s": 0.2,
+   "parts_median_s": {
+    "quality_gate": 0.033,
+    "preprocess": 0.044,
+    "forward": 0.02,
+    "gradcam": 0.077
+   },
+   "params": 4056226,
+   "fp32_size_mb": 16.2,
+   "rss_model_loaded_mb": -4.8,
+   "rss_peak_mb": 819.5
+  },
+  "measured": "2026-10-11 22:13",
+  "note": "random weights of the same architecture"
+ },
+ "c_convnext_tiny": {
+  "spec": "timm-arch:convnext_tiny",
+  "machine": "AMD Ryzen 5 8640HS w/ Radeon 760M Graphics, 6 torch threads",
+  "median_s_all_threads": 0.342,
+  "median_s_2_threads": 0.396,
+  "all_threads": {
+   "median_s": 0.342,
+   "p90_s": 0.396,
+   "parts_median_s": {
+    "quality_gate": 0.04,
+    "preprocess": 0.052,
+    "forward": 0.052,
+    "gradcam": 0.2
+   },
+   "params": 27849350,
+   "fp32_size_mb": 111.4,
+   "rss_model_loaded_mb": 28.8,
+   "rss_peak_mb": 1131.8
+  },
+  "two_threads": {
+   "median_s": 0.396,
+   "p90_s": 0.407,
+   "parts_median_s": {
+    "quality_gate": 0.034,
+    "preprocess": 0.044,
+    "forward": 0.064,
+    "gradcam": 0.253
+   },
+   "params": 27849350,
+   "fp32_size_mb": 111.4,
+   "rss_model_loaded_mb": -0.2,
+   "rss_peak_mb": 1154.8
+  },
+  "measured": "2026-10-11 22:14",
+  "note": "random weights of the same architecture"
+ },
+ "c_deit_small": {
+  "spec": "timm-arch:deit_small_patch16_224",
+  "machine": "AMD Ryzen 5 8640HS w/ Radeon 760M Graphics, 6 torch threads",
+  "median_s_all_threads": 0.288,
+  "median_s_2_threads": 0.335,
+  "all_threads": {
+   "median_s": 0.288,
+   "p90_s": 0.295,
+   "parts_median_s": {
+    "quality_gate": 0.04,
+    "preprocess": 0.054,
+    "forward": 0.046,
+    "gradcam": 0.15
+   },
+   "params": 21680294,
+   "fp32_size_mb": 86.7,
+   "rss_model_loaded_mb": -1.4,
+   "rss_peak_mb": 1161.9
+  },
+  "two_threads": {
+   "median_s": 0.335,
+   "p90_s": 0.351,
+   "parts_median_s": {
+    "quality_gate": 0.034,
+    "preprocess": 0.044,
+    "forward": 0.059,
+    "gradcam": 0.197
+   },
+   "params": 21680294,
+   "fp32_size_mb": 86.7,
+   "rss_model_loaded_mb": -0.3,
+   "rss_peak_mb": 1162.1
+  },
+  "measured": "2026-10-11 22:14",
+  "note": "random weights of the same architecture"
+ }
+}

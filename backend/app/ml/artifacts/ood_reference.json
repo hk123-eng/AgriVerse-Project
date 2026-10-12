@@ -1,0 +1,10 @@
+{
+  "reference_images": 565,
+  "holdout_images": 185,
+  "threshold": 0.713,
+  "holdout_similarity": {
+    "p1": 0.713,
+    "p5": 0.762,
+    "median": 0.909
+  }
+}
