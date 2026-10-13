@@ -1,0 +1,55 @@
+
+==============================================================================
+  1. Data
+==============================================================================
+  field  test    451 images, 27 classes
+  field  train  1457 images, 28 classes
+  lab    test   1510 images, 38 classes
+  lab    train  1519 images, 38 classes
+
+==============================================================================
+  2. Feature extraction
+==============================================================================
+  handcrafted: 67 features per image, 4937 images, 6.1 ms per image
+  cnn: 32/4937 images  cnn: 64/4937 images  cnn: 96/4937 images  cnn: 128/4937 images  cnn: 160/4937 images  cnn: 192/4937 images  cnn: 224/4937 images  cnn: 256/4937 images  cnn: 288/4937 images  cnn: 320/4937 images  cnn: 352/4937 images  cnn: 384/4937 images  cnn: 416/4937 images  cnn: 448/4937 images  cnn: 480/4937 images  cnn: 512/4937 images  cnn: 544/4937 images  cnn: 576/4937 images  cnn: 608/4937 images  cnn: 640/4937 images  cnn: 672/4937 images  cnn: 704/4937 images  cnn: 736/4937 images  cnn: 768/4937 images  cnn: 800/4937 images  cnn: 832/4937 images  cnn: 864/4937 images  cnn: 896/4937 images  cnn: 928/4937 images  cnn: 960/4937 images  cnn: 992/4937 images  cnn: 1024/4937 images  cnn: 1056/4937 images  cnn: 1088/4937 images  cnn: 1120/4937 images  cnn: 1152/4937 images  cnn: 1184/4937 images  cnn: 1216/4937 images  cnn: 1248/4937 images  cnn: 1280/4937 images  cnn: 1312/4937 images  cnn: 1344/4937 images  cnn: 1376/4937 images  cnn: 1408/4937 images  cnn: 1440/4937 images  cnn: 1472/4937 images  cnn: 1504/4937 images  cnn: 1536/4937 images  cnn: 1568/4937 images  cnn: 1600/4937 images  cnn: 1632/4937 images  cnn: 1664/4937 images  cnn: 1696/4937 images  cnn: 1728/4937 images  cnn: 1760/4937 images  cnn: 1792/4937 images  cnn: 1824/4937 images  cnn: 1856/4937 images  cnn: 1888/4937 images  cnn: 1920/4937 images  cnn: 1952/4937 images  cnn: 1984/4937 images  cnn: 2016/4937 images  cnn: 2048/4937 images  cnn: 2080/4937 images  cnn: 2112/4937 images  cnn: 2144/4937 images  cnn: 2176/4937 images  cnn: 2208/4937 images  cnn: 2240/4937 images  cnn: 2272/4937 images  cnn: 2304/4937 images  cnn: 2336/4937 images  cnn: 2368/4937 images  cnn: 2400/4937 images  cnn: 2432/4937 images  cnn: 2464/4937 images  cnn: 2496/4937 images  cnn: 2528/4937 images  cnn: 2560/4937 images  cnn: 2592/4937 images  cnn: 2624/4937 images  cnn: 2656/4937 images  cnn: 2688/4937 images  cnn: 2720/4937 images  cnn: 2752/4937 images  cnn: 2784/4937 images  cnn: 2816/4937 images  cnn: 2848/4937 images  cnn: 2880/4937 images  cnn: 2912/4937 images  cnn: 2944/4937 images  cnn: 2976/4937 images  cnn: 3008/4937 images  cnn: 3040/4937 images  cnn: 3072/4937 images  cnn: 3104/4937 images  cnn: 3136/4937 images  cnn: 3168/4937 images  cnn: 3200/4937 images  cnn: 3232/4937 images  cnn: 3264/4937 images  cnn: 3296/4937 images  cnn: 3328/4937 images  cnn: 3360/4937 images  cnn: 3392/4937 images  cnn: 3424/4937 images  cnn: 3456/4937 images  cnn: 3488/4937 images  cnn: 3520/4937 images  cnn: 3552/4937 images  cnn: 3584/4937 images  cnn: 3616/4937 images  cnn: 3648/4937 images  cnn: 3680/4937 images  cnn: 3712/4937 images  cnn: 3744/4937 images  cnn: 3776/4937 images  cnn: 3808/4937 images  cnn: 3840/4937 images  cnn: 3872/4937 images  cnn: 3904/4937 images  cnn: 3936/4937 images  cnn: 3968/4937 images  cnn: 4000/4937 images  cnn: 4032/4937 images  cnn: 4064/4937 images  cnn: 4096/4937 images  cnn: 4128/4937 images  cnn: 4160/4937 images  cnn: 4192/4937 images  cnn: 4224/4937 images  cnn: 4256/4937 images  cnn: 4288/4937 images  cnn: 4320/4937 images  cnn: 4352/4937 images  cnn: 4384/4937 images  cnn: 4416/4937 images  cnn: 4448/4937 images  cnn: 4480/4937 images  cnn: 4512/4937 images  cnn: 4544/4937 images  cnn: 4576/4937 images  cnn: 4608/4937 images  cnn: 4640/4937 images  cnn: 4672/4937 images  cnn: 4704/4937 images  cnn: 4736/4937 images  cnn: 4768/4937 images  cnn: 4800/4937 images  cnn: 4832/4937 images  cnn: 4864/4937 images  cnn: 4896/4937 images  cnn: 4928/4937 images  cnn: 4937/4937 images
+  cnn: 1280 features per image, 4937 images, 8.8 ms per image
+
+==============================================================================
+  3. Training (5-fold cross-validation picks the hyper-parameters)
+==============================================================================
+  [lab+field] handcrafted KNN                  CV F1 0.472 | test lab 72.7%  field 19.1% |   8.6s  {'metric': 'euclidean', 'n_neighbors': 5}
+  [lab+field] handcrafted Random Forest        CV F1 0.523 | test lab 78.8%  field 22.2% |  17.3s  {'max_features': 'sqrt', 'min_samples_leaf': 1}
+  [lab+field] handcrafted Logistic Regression  CV F1 0.465 | test lab 66.2%  field 19.5% |   0.9s  {'C': 1.0}
+  [lab+field] handcrafted SVM (RBF)            CV F1 0.546 | test lab 80.7%  field 22.4% |   7.5s  {'C': 10}
+  [lab+field] cnn         KNN                  CV F1 0.641 | test lab 85.2%  field 38.6% |   1.8s  {'metric': 'cosine', 'n_neighbors': 9}
+  [lab+field] cnn         Random Forest        CV F1 0.658 | test lab 83.8%  field 43.5% | 136.1s  {'max_features': 'sqrt', 'min_samples_leaf': 1}
+  [lab+field] cnn         Logistic Regression  CV F1 0.716 | test lab 90.1%  field 43.0% |   4.3s  {'C': 0.1}
+  [lab+field] cnn         SVM (RBF)            CV F1 0.690 | test lab 89.8%  field 45.0% |  63.5s  {'C': 100}
+  [lab only ] handcrafted KNN                  CV F1 0.717 | test lab 75.2%  field 8.4% |   0.3s  {'metric': 'cosine', 'n_neighbors': 1}
+  [lab only ] handcrafted Random Forest        CV F1 0.766 | test lab 79.9%  field 2.7% |   9.3s  {'max_features': 0.1, 'min_samples_leaf': 1}
+  [lab only ] handcrafted Logistic Regression  CV F1 0.785 | test lab 80.1%  field 5.3% |   0.5s  {'C': 1.0}
+  [lab only ] handcrafted SVM (RBF)            CV F1 0.787 | test lab 81.5%  field 0.7% |   2.3s  {'C': 100}
+  [lab only ] cnn         KNN                  CV F1 0.845 | test lab 85.4%  field 19.7% |   0.8s  {'metric': 'cosine', 'n_neighbors': 5}
+  [lab only ] cnn         Random Forest        CV F1 0.863 | test lab 88.1%  field 18.4% |  66.4s  {'max_features': 'sqrt', 'min_samples_leaf': 3}
+  [lab only ] cnn         Logistic Regression  CV F1 0.908 | test lab 92.3%  field 27.9% |   2.1s  {'C': 1.0}
+  [lab only ] cnn         SVM (RBF)            CV F1 0.856 | test lab 88.9%  field 8.9% |  15.7s  {'C': 10}
+
+==============================================================================
+  4. Reference: the currently deployed model on the same test images
+==============================================================================
+  lab 95.0%   field 34.6%   (lab is optimistic: it was trained on PlantVillage)
+
+==============================================================================
+  5. Extra analyses for the report
+==============================================================================
+  best classifier by cross-validation (cnn features, lab+field): Logistic Regression
+  learning curve KNN                  297:32%  744:34%  1488:35%  2232:37%  2976:39%
+  learning curve Random Forest        297:28%  744:39%  1488:37%  2232:43%  2976:43%
+  learning curve Logistic Regression  297:32%  744:40%  1488:45%  2232:43%  2976:43%
+  learning curve SVM (RBF)            297:30%  744:32%  1488:41%  2232:41%  2976:45%
+
+==============================================================================
+  6. Saving results, figures and models
+==============================================================================
+  wrote ml_training\results\classical/ (results.json + 6 figures), models in ml_training\data\classical\models/
+  total time 520 s
