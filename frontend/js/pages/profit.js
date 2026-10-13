@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { on } from '../state.js';
-import { $, esc, icon, render, errorBox, busy, levelBadge, fmtNum, fmtRs, cap, basis, readForm, showFormError, options } from '../ui.js';
+import { $, esc, icon, render, errorBox, busy, levelBadge, fmtNum, fmtRs, cap, readForm, showFormError, options } from '../ui.js';
 import { ref } from '../app.js';
 
 const COSTS = ['seed_cost', 'fertilizer_cost', 'pesticide_cost', 'labor_cost', 'irrigation_cost', 'machinery_cost'];
@@ -41,8 +41,7 @@ async function estimate(e) {
           <tr><th>Profit</th><td class="num"><strong>${range(r.profit, fmtRs)}</strong></td></tr>
           <tr><th>Break-even price</th><td class="num">${r.break_even_price_per_quintal.low != null ? `${range(r.break_even_price_per_quintal, fmtRs)} per quintal` : '-'}</td></tr>
         </tbody></table></div>
-        <p class="muted text-sm" style="margin-top:0.5rem;">Price basis: ${esc(r.price_per_quintal.basis)}. Yield basis: ${esc(r.yield_basis)}.</p>
-        ${basis(r.basis)}</div>
+        <p class="muted text-sm" style="margin-top:0.5rem;">Price: ${esc(r.price_per_quintal.label)}. ${esc(r.note)}</p></div>
       ${r.total_cost ? `<div class="card"><h3>Cost breakdown</h3><div class="table-wrap"><table><thead><tr><th>Item</th><th class="num">Amount</th><th class="num">Share</th></tr></thead><tbody>
         ${r.expense_breakdown.map((x) => `<tr><td>${esc(x.category)}</td><td class="num">${fmtRs(x.amount)}</td><td class="num">${x.percentage}%</td></tr>`).join('')}</tbody></table></div></div>` : ''}`);
   } catch (err) {

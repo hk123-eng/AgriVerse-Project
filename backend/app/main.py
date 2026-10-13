@@ -50,8 +50,7 @@ app.include_router(marketplace.router, prefix=API_PREFIX)
 
 @app.get("/health")
 def health():
-    from app.ml import disease_model
-    return {"status": "ok", "env": config.APP_ENV, "disease_model_loaded": disease_model.is_loaded()}
+    return {"status": "ok"}  # public: no environment or component details
 
 
 class FrontendFiles(StaticFiles):

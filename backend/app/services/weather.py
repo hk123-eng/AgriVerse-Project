@@ -117,27 +117,27 @@ def alerts(days: list[dict]) -> list[dict]:
         rain, tmax, tmin = d["rain_mm"] or 0, d["temp_max"], d["temp_min"]
         gust = d["gust_max_kmh"] or d["wind_max_kmh"] or 0
         if rain >= 204.5:
-            out.append(_alert(d, "severe", "Extremely heavy rain", f"{rain} mm forecast (IMD: extremely heavy >= 204.5 mm)", "Clear drainage channels, move harvested produce and inputs to safe storage, avoid field work."))
+            out.append(_alert(d, "severe", "Extremely heavy rain", f"{rain} mm of rain forecast", "Clear drainage channels, move harvested produce and inputs to safe storage, avoid field work."))
         elif rain >= 115.6:
-            out.append(_alert(d, "severe", "Very heavy rain", f"{rain} mm forecast (IMD: very heavy 115.6-204.4 mm)", "Open field drains, postpone sowing, spraying and fertilizer application."))
+            out.append(_alert(d, "severe", "Very heavy rain", f"{rain} mm of rain forecast", "Open field drains, postpone sowing, spraying and fertilizer application."))
         elif rain >= 64.5:
-            out.append(_alert(d, "warning", "Heavy rain", f"{rain} mm forecast (IMD: heavy 64.5-115.5 mm)", "Postpone spraying and top-dressing; check field drainage."))
+            out.append(_alert(d, "warning", "Heavy rain", f"{rain} mm of rain forecast", "Postpone spraying and top-dressing; check field drainage."))
         if tmax is not None and tmax >= 45:
-            out.append(_alert(d, "severe", "Extreme heat", f"Maximum {tmax} C (threshold 45 C)", "Irrigate in early morning or evening, avoid field work 11am-4pm, provide shade and water for livestock."))
+            out.append(_alert(d, "severe", "Extreme heat", f"Maximum {tmax} C", "Irrigate in early morning or evening, avoid field work 11am-4pm, provide shade and water for livestock."))
         elif tmax is not None and tmax >= 40:
-            out.append(_alert(d, "warning", "Heat stress", f"Maximum {tmax} C (threshold 40 C, IMD heat-wave basis)", "Keep soil moist with light, frequent irrigation; mulch to reduce evaporation."))
+            out.append(_alert(d, "warning", "Heat stress", f"Maximum {tmax} C", "Keep soil moist with light, frequent irrigation; mulch to reduce evaporation."))
         if tmin is not None and tmin <= 2:
-            out.append(_alert(d, "severe", "Frost risk", f"Minimum {tmin} C (threshold 2 C)", "Light irrigation in the evening and smoke/cover for sensitive crops like potato, tomato and mustard."))
+            out.append(_alert(d, "severe", "Frost risk", f"Minimum {tmin} C", "Light irrigation in the evening and smoke/cover for sensitive crops like potato, tomato and mustard."))
         elif tmin is not None and tmin <= 4:
-            out.append(_alert(d, "warning", "Cold stress", f"Minimum {tmin} C (threshold 4 C, IMD cold-wave basis)", "Protect nurseries and sensitive crops; avoid irrigation late at night in very cold spells."))
+            out.append(_alert(d, "warning", "Cold stress", f"Minimum {tmin} C", "Protect nurseries and sensitive crops; avoid irrigation late at night in very cold spells."))
         if gust >= 62:
-            out.append(_alert(d, "severe", "Gale-force wind", f"Gusts up to {gust} km/h (threshold 62 km/h)", "Stake tall crops, secure polyhouses and stored produce; do not spray."))
+            out.append(_alert(d, "severe", "Gale-force wind", f"Gusts up to {gust} km/h", "Stake tall crops, secure polyhouses and stored produce; do not spray."))
         elif gust >= 40:
-            out.append(_alert(d, "warning", "Strong wind", f"Gusts up to {gust} km/h (threshold 40 km/h)", "Do not spray; support tall crops like sugarcane and banana."))
+            out.append(_alert(d, "warning", "Strong wind", f"Gusts up to {gust} km/h", "Do not spray; support tall crops like sugarcane and banana."))
     total_rain = sum(d["rain_mm"] or 0 for d in days)
     hot = max((d["temp_max"] or 0) for d in days) if days else 0
     if days and total_rain < 2 and hot > 32:
-        out.append({"date": days[0]["date"], "level": "warning", "title": "Dry spell", "detail": f"Only {round(total_rain, 1)} mm rain in 7 days with maximum up to {hot} C (rule: < 2 mm and > 32 C)", "action": "Plan irrigation; mulch to conserve soil moisture."})
+        out.append({"date": days[0]["date"], "level": "warning", "title": "Dry spell", "detail": f"Only {round(total_rain, 1)} mm rain in 7 days with maximum up to {hot} C", "action": "Plan irrigation; mulch to conserve soil moisture."})
     return out
 
 
@@ -199,7 +199,8 @@ def disease_risk(raw: dict, days: list[dict]) -> list[dict]:
          (2 if rain3 < 2 and (mean_t or 0) >= 27 else 1 if rain3 < 5 and (mean_t or 0) >= 24 else 0),
          f"Warm ({round(mean_t, 1) if mean_t is not None else 'n/a'} C mean) and dry ({round(rain3, 1)} mm) weather favors sucking-pest vectors"),
     ]
-    return [{"group": g, "label": lbl, "risk": level(max(s, 0)), "reason": why} for g, lbl, s, why in risks]
+    # the counting rules (the "why" strings) stay internal; the app shows the risk level only
+    return [{"group": g, "label": lbl, "risk": level(max(s, 0))} for g, lbl, s, _why in risks]
 
 
 def irrigation_advice(days: list[dict], crop: str | None, stage: str | None, soil_type: str | None, irrigation_type: str | None) -> dict:
@@ -219,21 +220,17 @@ def irrigation_advice(days: list[dict], crop: str | None, stage: str | None, soi
     elif deficit <= 0:
         advice, status = "No irrigation needed in the next 3 days - forecast rain covers crop water use.", "skip"
     elif deficit < raw * 0.5:
-        advice, status = f"Low need: about {deficit} mm water deficit over 3 days. Check soil moisture before irrigating.", "monitor"
+        advice, status = f"Low need: about {deficit} mm of water over the next 3 days. Check soil moisture before irrigating.", "monitor"
     else:
-        advice, status = f"Irrigate: about {deficit} mm water deficit over 3 days, more than half of what a {soil_type or 'typical'} soil holds readily (~{raw} mm).", "irrigate"
+        advice, status = f"Irrigate: about {deficit} mm of water is needed over the next 3 days.", "irrigate"
     if irrigation_type == "rainfed" and status == "irrigate":
         advice += " Your land is rainfed: consider protective irrigation if any source is available, and mulching."
     if irrigation_type == "drip" and status in ("irrigate", "monitor"):
         advice += " With drip, apply in short daily sets rather than one large irrigation."
     if soil_type == "sandy" and status == "irrigate":
         advice += " Sandy soil: irrigate lightly and more often."
-    return {
-        "status": status, "advice": advice, "crop": crop, "stage": stage, "kc": kc,
-        "et0_3day_mm": round(et0, 1), "crop_water_use_3day_mm": round(etc, 1), "effective_rain_3day_mm": round(eff_rain, 1),
-        "deficit_mm": deficit,
-        "basis": "FAO-56 water balance estimate: crop water use (Kc x ET0 from Open-Meteo) minus 80% of forecast rain. Rule-based, not a sensor reading.",
-    }
+    # Only the advice and the shortfall leave the server, not the coefficients behind them.
+    return {"status": status, "advice": advice, "crop": crop, "stage": stage, "deficit_mm": deficit}
 
 
 def farming_advice(days: list[dict], sprays: list[dict]) -> list[dict]:
@@ -269,8 +266,6 @@ def build_report(raw: dict, location_label: str, crop: str | None = None, stage:
         "disease_risk": disease_risk(raw, days),
         "irrigation": irrigation_advice(days, crop, stage, soil_type, irrigation_type),
         "advice": farming_advice(days, sprays),
-        "source": "Open-Meteo forecast API (live)",
-        "basis": "Forecast is live data from Open-Meteo. Alerts, spray windows, disease risk and irrigation advice are rule-based estimates with the thresholds shown.",
     }
 
 

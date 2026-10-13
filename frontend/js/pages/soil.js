@@ -2,7 +2,7 @@
 // plan for one crop on the same screen.
 import { api } from '../api.js';
 import { session, on, rememberGuestResult, answers } from '../state.js';
-import { $, $$, esc, render, notice, busy, levelBadge, cap, basis, showFormError, options, resultCard, stepHint, friendlyError, friendlyErrorBox } from '../ui.js';
+import { $, $$, esc, render, notice, busy, levelBadge, cap, showFormError, options, resultCard, stepHint, friendlyError, friendlyErrorBox } from '../ui.js';
 import { t } from '../i18n.js';
 import { ref, go } from '../app.js';
 
@@ -153,8 +153,7 @@ function renderAnalysis(a, saved) {
     details: `${a.soil_score != null ? `<p><strong>${esc(t('soilScore', 'Soil score'))}: ${a.soil_score}/100</strong> - share of tested values in the good range.</p>` : ''}
       ${a.problems.length ? notice('error', 'Some values were ignored', `<ul>${a.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`) : ''}
       <div class="table-wrap"><table><thead><tr><th>Value</th><th class="num">Your result</th><th>Rating</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${a.missing.length ? `<p class="small-print">Not tested: ${a.missing.map((m) => esc(cap(m))).join(', ')}.</p>` : ''}
-      ${basis(a.basis)}`,
+      ${a.missing.length ? `<p class="small-print">Not tested: ${a.missing.map((m) => esc(cap(m))).join(', ')}.</p>` : ''}`,
   }) + (saved ? `<p class="small-print">${esc(t('soilSaved', 'Saved to your records.'))}</p>` : ''));
 }
 
@@ -196,8 +195,7 @@ function renderPlan(p, { scroll = true } = {}) {
       <div class="table-wrap"><table><thead><tr><th>When</th><th>Apply</th></tr></thead><tbody>${schedule}</tbody></table></div>
       ${p.micronutrients.length ? `<h3>Micronutrients</h3><ul>${p.micronutrients.map((m) => `<li><strong>${esc(m.nutrient)}:</strong> ${esc(m.category)}. ${esc(m.note)}</li>`).join('')}</ul>` : ''}
       ${p.amendments.length ? `<h3>Soil improvement</h3><ul>${p.amendments.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-      <p>${esc(p.safety)}</p>
-      ${basis(p.basis)}`,
+      <p>${esc(p.safety)}</p>`,
   }));
   if (scroll) $('#fertilizer-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

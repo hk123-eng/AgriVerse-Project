@@ -59,7 +59,7 @@ def _pdf_text(data: bytes) -> str:
         reader = PdfReader(io.BytesIO(data))
         return "\n".join((page.extract_text() or "") for page in reader.pages[:10])
     except Exception as e:
-        raise ExtractionError(f"Could not read the PDF: {e}") from e
+        raise ExtractionError("Could not read this PDF. Try a clearer copy or enter the values yourself.") from e
 
 
 _ENGINE = None
@@ -71,7 +71,7 @@ def _ocr_engine():
         try:
             from rapidocr_onnxruntime import RapidOCR
         except ImportError as e:
-            raise ExtractionError("OCR engine (rapidocr-onnxruntime) is not installed; enter values manually.") from e
+            raise ExtractionError("Reading photos is not available right now; please enter the values yourself.") from e
         _ENGINE = RapidOCR()
     return _ENGINE
 
@@ -109,7 +109,7 @@ def _ocr_pdf(data: bytes) -> str:
     try:
         import pypdfium2 as pdfium
     except ImportError as e:
-        raise ExtractionError("This PDF has no text layer and the PDF renderer (pypdfium2) is not installed; enter values manually.") from e
+        raise ExtractionError("This PDF could not be read; please enter the values yourself.") from e
     pdf = pdfium.PdfDocument(data)
     texts = []
     for i in range(min(len(pdf), 3)):
@@ -176,13 +176,13 @@ def _normalize_units(key: str, value: float, context: str) -> tuple[float, list[
     notes = []
     if key == "phosphorus" and ("p2o5" in context or "p₂o₅" in context):
         value *= P_FROM_P2O5
-        notes.append("converted from P2O5 to P (x0.4364)")
+        notes.append("converted from P2O5 to P")
     if key == "potassium" and ("k2o" in context or "k₂o" in context):
         value *= K_FROM_K2O
-        notes.append("converted from K2O to K (x0.8301)")
+        notes.append("converted from K2O to K")
     if key in ("nitrogen", "phosphorus", "potassium") and re.search(r"\bppm\b|mg\s*/\s*kg", context) and "kg/ha" not in context:
         value *= PPM_TO_KG_HA
-        notes.append("converted from mg/kg to kg/ha assuming a 15 cm soil layer (x2.24)")
+        notes.append("converted from mg/kg to kg/ha")
     if key == "organic_carbon" and "g/kg" in context:
         value /= 10
         notes.append("converted from g/kg to %")
@@ -201,6 +201,5 @@ def extract(data: bytes, content_type: str, filename: str = "") -> dict:
             "Values were read automatically and may be wrong. Check every value against your report and correct it before saving."
             if uncertain else "Values were read from the PDF text. Please still check them against your report before saving."
         ),
-        "raw_text_preview": text[:1500],
-        "basis": f"{'text extraction from PDF' if method == 'pdf-text' else 'OCR (RapidOCR)'} followed by rule-based label matching",
+        "raw_text_preview": text[:1500],  # the user's own report text, so they can check what was read
     }

@@ -20,29 +20,15 @@ router = APIRouter(prefix="/disease", tags=["disease"])
 
 IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
 
-LIMITATIONS = [
-    "Trained on lab photos (single leaves on plain backgrounds). Measured accuracy: about 96% on lab photos but only "
-    "about 53% on the field photos it answers (PlantDoc test set) - treat any result as a hint, not a diagnosis.",
-    "Photos that do not resemble its training images (non-leaves, whole-field scenes) are reported as inconclusive.",
-    f"Only these crops are covered: {', '.join(SUPPORTED_CROPS)}. Disease classes exist only for: {', '.join(CROPS_WITH_DISEASES)}.",
-    "It cannot detect insect pests (other than spider mites on tomato), nutrient deficiencies, or diseases outside its 38 classes. "
-    "An unknown problem may be reported as the nearest known class - this is why low-confidence results are shown as inconclusive.",
-    "Affected area and severity are colour-based approximations, not true lesion measurement.",
-]
-
-
-def model_info() -> dict:
-    return {"modelName": ml.MODEL_NAME, "modelVersion": ml.MODEL_VERSION, "trainedOn": ml.TRAINED_ON,
-            "limitations": LIMITATIONS, "modelCard": "docs/MODEL_CARD.md"}
+# Data abstraction: responses carry results and what to do next, never how they are computed (model name,
+# training data, thresholds, formulas, internal scores). Those stay in the code and in docs/MODEL_CARD.md.
+UNAVAILABLE = "The plant check is not available right now. Please try again later."
 
 
 @router.get("/info", dependencies=[Depends(allow_guest)])
 def info():
     return {"supported_crops": SUPPORTED_CROPS, "crops_with_disease_classes": CROPS_WITH_DISEASES,
-            "growth_stages": UI_GROWTH_STAGES, "model": model_info(), "model_loaded": ml.is_loaded(),
-            "retake_guidance": ml.RETAKE_GUIDANCE,
-            "confidence_tiers": {"high": f">= {ml.HIGH_CONFIDENCE}", "medium": f"{ml.MEDIUM_CONFIDENCE}-{ml.HIGH_CONFIDENCE}",
-                                 "low (inconclusive)": f"< {ml.MEDIUM_CONFIDENCE}"}}
+            "growth_stages": UI_GROWTH_STAGES, "available": ml.is_loaded(), "retake_guidance": ml.RETAKE_GUIDANCE}
 
 
 def _top(predictions):
@@ -102,13 +88,12 @@ async def detect_disease(
     if not quality.ok:
         raise HTTPException(status_code=422, detail={
             "message": f"The photo could not be analyzed. {quality.reason}", "code": quality.code,
-            "metrics": quality.metrics, "retake_guidance": ml.RETAKE_GUIDANCE,
+            "retake_guidance": ml.RETAKE_GUIDANCE,
         })
 
     expected_crop = CROP_ALIASES.get(crop) if crop else None
     base = {
-        "quality": {"passed": True, "metrics": quality.metrics},
-        "modelInfo": model_info(), "supported_crops": SUPPORTED_CROPS,
+        "supported_crops": SUPPORTED_CROPS,
         "crop": crop, "growth_stage": growth_stage, "farm_id": farmId,
     }
 
@@ -120,25 +105,23 @@ async def detect_disease(
             "uncertainty": {"level": "low", "message": message},
             "retake_guidance": ml.RETAKE_GUIDANCE,
             "severity": None, "health": None, "plant_health": None, "treatment": None,
-            "explainability": {"type": "grad-cam", "visualization": None, "note": "not computed for inconclusive results"},
+            "explainability": {"visualization": None},
         }
 
     if crop and expected_crop is None:
-        result = inconclusive("unsupported_crop", f"'{crop}' is not covered by the disease model, so no diagnosis is given. "
+        result = inconclusive("unsupported_crop", f"'{crop}' is not covered by the plant check yet, so no diagnosis is given. "
                               f"Supported crops: {', '.join(SUPPORTED_CROPS)}. Please consult your local KVK.")
         return _save(db, farmer, land, raw_bytes, image.content_type, result, None)
 
     try:
         predictions = ml.predict(pil, top_k=3)
-    except ml.ModelUnavailableError as e:
-        raise HTTPException(status_code=503, detail=str(e))
+    except ml.ModelUnavailableError:
+        raise HTTPException(status_code=503, detail=UNAVAILABLE)
 
     ood = ml.ood_similarity(pil)
-    base["ood_check"] = ood or {"note": "reference file missing - check skipped"}
     if ood and not ood["in_distribution"]:
-        result = inconclusive("unfamiliar_image", "This photo does not look like the single-leaf photos the model was trained on "
-                              f"(similarity {ood['similarity']} below {ood['threshold']}). It may not be a leaf, may show several plants, "
-                              "or may be a field scene the model cannot judge. No diagnosis is given.", predictions)
+        result = inconclusive("unfamiliar_image", "This photo does not look like a close-up of a single leaf. It may not be a leaf, "
+                              "may show several plants, or may be a whole-field scene. No diagnosis is given.", predictions)
         return _save(db, farmer, land, raw_bytes, image.content_type, result, None)
 
     top = predictions[0]
@@ -147,13 +130,12 @@ async def detect_disease(
     uncertainty = ml.uncertainty_tier(confidence)
 
     if expected_crop and treatment["crop"] != expected_crop:
-        result = inconclusive("crop_mismatch", f"You selected {expected_crop}, but the photo looks most like {treatment['crop']} to the model. "
-                              "This usually means the photo is unclear or the problem is outside what the model knows. No diagnosis is given.", predictions)
+        result = inconclusive("crop_mismatch", f"You selected {expected_crop}, but the photo looks more like {treatment['crop']}. "
+                              "The photo may be unclear, or the problem may be one the check does not know. No diagnosis is given.", predictions)
         return _save(db, farmer, land, raw_bytes, image.content_type, result, None)
 
     if uncertainty["level"] == "low":
-        result = inconclusive("low_confidence", f"The model's best guess has only {round(confidence * 100)}% confidence "
-                              f"(below the {round(ml.MEDIUM_CONFIDENCE * 100)}% threshold), so no diagnosis is given.", predictions)
+        result = inconclusive("low_confidence", "The check is not sure enough about this photo, so no diagnosis is given.", predictions)
         return _save(db, farmer, land, raw_bytes, image.content_type, result, None)
 
     is_healthy = treatment["status"] == "healthy"
@@ -178,13 +160,10 @@ async def detect_disease(
         "prediction": {"label": label, "crop": treatment["crop"], "condition": treatment["condition"], "confidence": confidence},
         "top_predictions": _top(predictions),
         "uncertainty": uncertainty,
-        "severity": {"level": severity, "affectedAreaPercent": affected, "formula": ml.SEVERITY_FORMULA,
-                     "basis": "prototype approximation: colour-threshold heuristic inside the leaf region, not true segmentation"},
-        "health": {"score": image_score, "formula": ml.HEALTH_FORMULA, "basis": "image-based prototype assessment"},
-        "plant_health": combined,
-        "explainability": {"type": "grad-cam", "visualization": gradcam,
-                           "note": "Warm colours show the image regions that most influenced the model's prediction. It does not outline the disease itself."
-                           if gradcam else "Grad-CAM could not be computed for this model."},
+        "severity": {"level": severity, "affectedAreaPercent": affected},
+        "health": {"score": image_score},
+        "plant_health": plant_health.public_view(combined),
+        "explainability": {"visualization": gradcam},
         "treatment": treatment,
     }
     return _save(db, farmer, land, raw_bytes, image.content_type, result, gradcam)
@@ -237,7 +216,7 @@ def scan_summary(s: PlantScan) -> dict:
         "confidence": s.prediction_confidence, "uncertainty_level": s.uncertainty_level,
         "severity": s.severity_level, "affected_area_percent": s.affected_area_percent,
         "health_score": s.health_score, "plant_health_score": (s.combined_health or {}).get("score"),
-        "model_version": s.model_version, "has_image": bool(s.image_path),
+        "has_image": bool(s.image_path),
     }
 
 
@@ -264,7 +243,7 @@ def list_scans(farm_id: str | None = None, limit: int = Query(default=20, ge=1, 
 def scan_detail(scan_id: str, farmer: Farmer = Depends(require_registered), db: Session = Depends(get_db)):
     s = _owned_scan(db, scan_id, farmer)
     rec = s.recommendations or {}
-    return {**scan_summary(s), "treatment": rec.get("treatment"), "plant_health": s.combined_health,
+    return {**scan_summary(s), "treatment": rec.get("treatment"), "plant_health": plant_health.public_view(s.combined_health),
             "uncertainty_message": rec.get("uncertainty_message"), "reason": rec.get("reason"),
             "top_predictions": rec.get("top_predictions") or [], "has_gradcam": bool(rec.get("gradcam_path"))}
 

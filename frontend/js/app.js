@@ -64,7 +64,7 @@ async function loadReference() {
   const [cropsRef, info, fert] = await Promise.allSettled([
     api.get('/crop/reference'), api.get('/disease/info'), api.get('/fertilizer/crops'),
   ]);
-  if (cropsRef.status === 'fulfilled') ref.crops = Object.keys(cropsRef.value.crops).sort();
+  if (cropsRef.status === 'fulfilled') ref.crops = cropsRef.value.crops;
   if (info.status === 'fulfilled') ref.diseaseInfo = info.value;
   if (fert.status === 'fulfilled') ref.fertCrops = fert.value.crops;
   emit('ref:loaded', ref);

@@ -17,7 +17,7 @@ _cache: dict = {}
 def _reference(crop: str) -> dict:
     c = ck.CROPS[crop]
     lo, hi = c["price_q"]
-    return {"crop": crop, "price_per_quintal": {"low": lo, "high": hi}, "basis": c["price_basis"],
+    return {"crop": crop, "price_per_quintal": {"low": lo, "high": hi}, "label": c["price_basis"],
             "is_msp": "MSP" in c["price_basis"] or "FRP" in c["price_basis"]}
 
 
@@ -64,7 +64,7 @@ def prices(commodity: str = Query(...), state: str | None = Query(default=None, 
             records = _live(crop, state)
             modal = [r["modal_price"] for r in records if r["modal_price"]]
             return {
-                "source": "live", "source_name": "Agmarknet via data.gov.in", "commodity": crop, "state": state,
+                "source": "live", "commodity": crop, "state": state,
                 "records": records,
                 "summary": {"markets": len(records), "modal_min": min(modal) if modal else None,
                             "modal_max": max(modal) if modal else None,
@@ -73,8 +73,8 @@ def prices(commodity: str = Query(...), state: str | None = Query(default=None, 
                 "note": "Prices are in Rs per quintal as reported by mandis; arrival dates vary by market." if records
                         else "No mandi reported this commodity recently for the chosen filter.",
             }
-        except (httpx.HTTPError, ValueError) as e:
+        except (httpx.HTTPError, ValueError):
             return {"source": "static", "commodity": crop, "state": state, "records": [], "reference": reference,
-                    "note": f"Live prices are unavailable right now ({type(e).__name__}). Showing reference data only - NOT current mandi prices."}
+                    "note": "Live prices are unavailable right now. Showing reference prices only - NOT current mandi prices."}
     return {"source": "static", "commodity": crop, "state": state, "records": [], "reference": reference,
-            "note": "Live mandi prices are not configured (set DATA_GOV_API_KEY). Showing reference data only - NOT current mandi prices."}
+            "note": "Showing reference prices only - NOT current mandi prices."}

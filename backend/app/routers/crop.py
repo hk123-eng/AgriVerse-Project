@@ -57,6 +57,5 @@ def season_plan(season: str | None = None, water_availability: str | None = None
 
 @router.get("/reference")
 def reference():
-    return {"crops": {k: {**v, "water_mm": list(v["water_mm"]), "yield_t_ha": list(v["yield_t_ha"]), "price_q": list(v["price_q"])}
-                      for k, v in ck.CROPS.items()},
-            "seasons": ck.SEASON_INFO, "basis": ck.__doc__.strip()}
+    # Only the crop names the app's menus need - not the reference table behind them.
+    return {"crops": sorted(ck.CROPS)}

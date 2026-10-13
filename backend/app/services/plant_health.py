@@ -1,6 +1,6 @@
 """
 Plant Health Score: combines the image result with soil, weather and growth-stage
-inputs when they are available. Documented formula (also returned by the API):
+inputs when they are available. Documented formula (kept server-side; the API returns only the score):
 
     components (each 0-100, higher = healthier):
       image   = image health score from the leaf photo                      weight 0.50
@@ -74,4 +74,16 @@ def combine(image_score: int | None, growth_stage: str | None, soil_score: int |
         "components": components,
         "formula": FORMULA,
         "basis": "transparent prototype index combining image, growth stage, soil and weather inputs - not a validated agronomic measure",
+    }
+
+
+def public_view(result: dict | None) -> dict | None:
+    """What the app shows: the score, its band and which inputs were available - not the weights or the formula."""
+    if not result:
+        return result
+    return {
+        "score": result.get("score"),
+        "band": result.get("band"),
+        "components": [{"name": c["name"], "label": c["label"], "value": c["value"], "used": c["used"]}
+                       for c in result.get("components", [])],
     }

@@ -226,9 +226,9 @@ MEDIUM_CONFIDENCE = 0.60
 
 def uncertainty_tier(confidence: float) -> dict:
     if confidence >= HIGH_CONFIDENCE:
-        return {"level": "high", "message": "The model is confident about this result. Still confirm with an expert before treating."}
+        return {"level": "high", "message": "The check is fairly sure about this result. Still confirm with an expert before treating."}
     if confidence >= MEDIUM_CONFIDENCE:
-        return {"level": "medium", "message": "The model is moderately confident. Take a second photo of another affected leaf to confirm."}
+        return {"level": "medium", "message": "The check is only partly sure. Take a second photo of another affected leaf to confirm."}
     return {"level": "low", "message": "The result is inconclusive. No diagnosis is given."}
 
 
