@@ -1,0 +1,58 @@
+{
+  "folders": [
+    { "name": "1 Training code (data, features, classifiers, demo)", "path": "backend/ml_training/classical" },
+    { "name": "2 Results and charts", "path": "backend/ml_training/results/classical" },
+    { "name": "3 Training data (images, manifest, saved models)", "path": "backend/ml_training/data/classical" },
+    { "name": "Whole project", "path": "." }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "${workspaceFolder:Whole project}/.venv/Scripts/python.exe",
+    "files.exclude": { "**/__pycache__": true, "**/*.part": true },
+    "workbench.editor.labelFormat": "short"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "options": { "cwd": "${workspaceFolder:Whole project}/backend" },
+    "tasks": [
+      {
+        "label": "1. Download training photos (fetch_data.py)",
+        "type": "shell",
+        "command": "${workspaceFolder:Whole project}/.venv/Scripts/python.exe",
+        "args": ["-u", "ml_training/classical/fetch_data.py"],
+        "problemMatcher": []
+      },
+      {
+        "label": "2. Train the classifiers (train_classical.py)",
+        "type": "shell",
+        "command": "${workspaceFolder:Whole project}/.venv/Scripts/python.exe",
+        "args": ["-u", "ml_training/classical/train_classical.py"],
+        "options": { "env": { "HF_HUB_OFFLINE": "1" } },
+        "problemMatcher": [],
+        "group": { "kind": "build", "isDefault": true }
+      },
+      {
+        "label": "3. Build the report (build_report.py)",
+        "type": "shell",
+        "command": "${workspaceFolder:Whole project}/.venv/Scripts/python.exe",
+        "args": ["ml_training/classical/build_report.py"],
+        "problemMatcher": []
+      },
+      {
+        "label": "4. Demo: classify one leaf photo (predict_demo.py)",
+        "type": "shell",
+        "command": "${workspaceFolder:Whole project}/.venv/Scripts/python.exe",
+        "args": ["ml_training/classical/predict_demo.py", "${input:photo}"],
+        "options": { "env": { "HF_HUB_OFFLINE": "1" } },
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {
+        "id": "photo",
+        "type": "promptString",
+        "description": "Leaf photo to classify (path relative to backend/)",
+        "default": "ml_training/data/classical/crops/pd_test/1_0.jpg"
+      }
+    ]
+  }
+}

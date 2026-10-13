@@ -8,6 +8,14 @@ SAFETY_NOTE = (
 )
 
 
+# Plain meaning of a rating; the band limits themselves stay in fertilizer_rules.py.
+MACRO_MEANING = {
+    "low": "Low - the crop will need more {nutrient} than usual.",
+    "medium": "Medium - a normal amount of {nutrient} is enough.",
+    "high": "High - less {nutrient} than usual is needed.",
+}
+
+
 def validate_values(values: dict) -> tuple[dict, list[str]]:
     """Keep known keys with plausible numeric values; report anything dropped."""
     clean, problems = {}, []
@@ -21,7 +29,7 @@ def validate_values(values: dict) -> tuple[dict, list[str]]:
             continue
         lo, hi = fr.PLAUSIBLE[key]
         if not lo <= v <= hi:
-            problems.append(f"{fr.NUTRIENT_LABELS[key]}: {v} is outside the plausible range {lo}-{hi} {fr.NUTRIENT_UNITS[key]}")
+            problems.append(f"{fr.NUTRIENT_LABELS[key]}: {v} does not look like a real value - please check it against your report")
             continue
         clean[key] = v
     return clean, problems
@@ -46,7 +54,7 @@ def analyze(values: dict) -> dict:
             band = fr.RATINGS[key]
             findings.append({
                 "parameter": key, "label": fr.NUTRIENT_LABELS[key], "value": values[key], "unit": band["unit"], "rating": r,
-                "note": f"Low below {band['low']}, high above {band['high']} {band['unit']} (Soil Health Card ranges).",
+                "note": MACRO_MEANING[r].format(nutrient=key.replace("_", " ")),
                 "status": "deficient" if r == "low" else "ok",
             })
             if r == "low":
@@ -58,7 +66,8 @@ def analyze(values: dict) -> dict:
             findings.append({
                 "parameter": key, "label": fr.NUTRIENT_LABELS[key], "value": values[key], "unit": "mg/kg",
                 "rating": "deficient" if deficient else "sufficient",
-                "note": f"Critical limit about {critical} mg/kg.", "status": "deficient" if deficient else "ok",
+                "note": ("Below what most crops need - a correction is usually advised." if deficient
+                         else "Enough for most crops."), "status": "deficient" if deficient else "ok",
             })
             if deficient:
                 deficiencies.append(key)
@@ -72,10 +81,8 @@ def analyze(values: dict) -> dict:
         "findings": findings,
         "deficiencies": deficiencies,
         "soil_score": soil_score,
-        "soil_score_basis": "percentage of tested parameters within the favorable range (rule-based)",
         "missing": [k for k in ("ph", "nitrogen", "phosphorus", "potassium", "organic_carbon") if k not in values],
         "problems": problems,
-        "basis": "rule-based interpretation using Soil Health Card rating ranges and common critical limits - not a trained model",
     }
 
 
@@ -146,5 +153,4 @@ def fertilizer_plan(crop: str, values: dict, growth_stage: str | None = None) ->
         "micronutrients": micronutrients,
         "amendments": amendments,
         "safety": SAFETY_NOTE,
-        "basis": "rule-based: general recommended dose ranges from state agricultural university packages of practice, adjusted by Soil Health Card ratings (+/-25%). Not a trained model.",
     }

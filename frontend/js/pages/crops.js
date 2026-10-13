@@ -2,13 +2,14 @@
 // The soil-number model and the rotation helper are under "More ways to choose".
 import { api } from '../api.js';
 import { session, on, rememberGuestResult, answers } from '../state.js';
-import { $, $$, esc, icon, render, notice, busy, levelBadge, meter, cap, basis, readForm, showFormError, options, resultCard, stepHint, friendlyErrorBox } from '../ui.js';
+import { $, $$, esc, icon, render, notice, busy, levelBadge, meter, cap, readForm, showFormError, options, resultCard, stepHint, friendlyErrorBox } from '../ui.js';
 import { t } from '../i18n.js';
 import { ref, go } from '../app.js';
 
 const WATER_NAMES = { rainfed: ['water_rainfed', 'Only rain'], limited: ['water_limited', 'A little irrigation'],
   moderate: ['water_moderate', 'Regular irrigation'], assured: ['water_assured', 'Water whenever needed'] };
 const SOIL_TYPES = ['black', 'red', 'alluvial', 'sandy', 'loamy', 'clay'];
+let lastRecommendation = null; // latest model result, re-rendered when the page is shown again
 
 export function init() {
   $$('[data-water]').forEach((b) => b.addEventListener('click', () => {
@@ -56,6 +57,7 @@ export function show(step) {
   showStep('result');
   loadSeason();
   prefillNumbers();
+  if (lastRecommendation) renderRecommendation(lastRecommendation); // re-render in the current language
 }
 
 function fillCrops() {
@@ -91,7 +93,7 @@ async function loadSeason() {
           <td class="num">${c.duration_days ? `${c.duration_days} days` : '-'}</td><td>${c.water_fit === null ? '-' : c.water_fit ? levelBadge('ok', 'Yes') : levelBadge('danger', 'No')}</td></tr>`).join('')}
         </tbody></table></div>
         <h3>Season checklist</h3><ul>${r.tasks.map((x) => `<li><strong>${esc(x.when)}:</strong> ${esc(x.task)}</li>`).join('')}</ul>
-        ${basis(r.basis)}`,
+        ${r.note ? `<p class="small-print">${esc(r.note)}</p>` : ''}`,
     }));
     rememberGuestResult('What to grow', names, r.season_label);
   } catch (err) {
@@ -126,27 +128,30 @@ async function recommend(e) {
     const k = known();
     const body = { ...d, season: $('#season-select').value || null, water_availability: k.water || null };
     const r = await busy($('#crop-btn'), () => api.post('/crop/recommend', body), t('checking', 'Checking...'));
-    const m = r.method;
+    lastRecommendation = r;
     const best = r.recommendations.slice(0, 3);
     rememberGuestResult('What to grow', `Best match: ${best[0]?.crop_name || '-'}`, best.map((c) => `${c.crop_name} ${c.suitability}%`).join(', '));
-    render('#crop-results', resultCard({
-      tone: m.warning ? 'warn' : 'ok',
-      verdict: t('vModelGrow', 'Best matches for your soil numbers: {crops}.', { crops: best.map((c) => c.crop_name).join(', ') }),
-      next: [m.warning || t('nextModelGrow', 'Compare with the season list above before you decide.')],
-      badges: ['model'],
-      details: `${best.map((c) => `<div class="card"><h4>${icon('sprout')} ${esc(c.crop_name)}</h4><p>Suitability ${c.suitability}%</p>${meter(c.suitability)}
-          <p>${fit(c.season_fit, 'Fits season', 'Wrong season')} ${fit(c.water_fit, 'Water OK', 'Needs more water')}</p>
-          ${c.notes.length ? `<p class="small-print">${c.notes.map(esc).join('; ')}</p>` : ''}</div>`).join('')}
-        <h3>About this recommendation</h3>
-        <p><strong>Method:</strong> ${esc(cap(m.type))}${m.model ? ` - ${esc(m.model)}` : ''}</p>
-        ${m.test_accuracy != null ? `<p>Held-out test accuracy on its dataset: ${(m.test_accuracy * 100).toFixed(1)}% (${(m.test_accuracy_with_measurement_noise * 100).toFixed(1)}% with simulated measurement noise). Covers ${m.crops_covered} crops.</p>` : ''}
-        ${m.limitations?.length ? `<p class="notice-label">Limitations</p><ul>${m.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
-        ${basis(r.basis)}`,
-    }));
+    renderRecommendation(r);
   } catch (err) {
     if (err.name === 'FormError') showFormError('#crop-error', err);
     else render('#crop-results', friendlyErrorBox(err));
   }
+}
+
+function renderRecommendation(r) {
+  const m = r.method;
+  const best = r.recommendations.slice(0, 3);
+  render('#crop-results', resultCard({
+    tone: m.warning || best[0]?.water_fit === false ? 'warn' : 'ok',
+    verdict: t('vModelGrow', 'Best matches for your soil numbers: {crops}.', { crops: best.map((c) => c.crop_name).join(', ') }),
+    next: [m.warning || (best[0]?.water_fit === false
+      ? t('nextNeedsWater', '{crop} needs more water than you have. Plan irrigation, or choose from the season list above.', { crop: best[0].crop_name })
+      : t('nextModelGrow', 'Compare with the season list above before you decide.'))],
+    badges: ['model'],
+    details: `${best.map((c) => `<div class="card"><h4>${icon('sprout')} ${esc(c.crop_name)}</h4><p>Suitability ${c.suitability}%</p>${meter(c.suitability)}
+        <p>${fit(c.season_fit, 'Fits season', 'Wrong season')} ${fit(c.water_fit, 'Water OK', 'Needs more water')}</p>
+        ${c.notes.length ? `<p class="small-print">${c.notes.map(esc).join('; ')}</p>` : ''}</div>`).join('')}`,
+  }));
 }
 
 async function rotation(e) {
@@ -166,8 +171,7 @@ async function rotation(e) {
       next: [r.avoid.length ? t('nextRotationAvoid', 'Avoid: {crops}.', { crops: r.avoid.slice(0, 3).map((o) => cap(o.crop)).join(', ') }) : ''],
       badges: ['rule'],
       details: `<h3>Good choices</h3><ul>${best.map(item).join('') || '<li>-</li>'}</ul>
-        ${r.avoid.length ? `<h3>Avoid</h3><ul>${r.avoid.map(item).join('')}</ul>` : ''}
-        <h3>Rules used</h3><pre class="read-text">${esc(r.rules)}</pre>${basis(r.basis)}`,
+        ${r.avoid.length ? `<h3>Avoid</h3><ul>${r.avoid.map(item).join('')}</ul>` : ''}`,
     }));
   } catch (err) {
     render('#rotation-results', friendlyErrorBox(err));

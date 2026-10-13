@@ -20,3 +20,6 @@ backend/ml_training/bench/
 *.safetensors
 *.npz
 !backend/app/ml/artifacts/ood_reference.npz
+
+# local copy of the downloaded disease model (re-created from Hugging Face)
+backend/ml_models/

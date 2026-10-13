@@ -2,7 +2,7 @@
 // plan for one crop on the same screen.
 import { api } from '../api.js';
 import { session, on, rememberGuestResult, answers } from '../state.js';
-import { $, $$, esc, render, notice, busy, levelBadge, cap, basis, showFormError, options, resultCard, stepHint, friendlyError, friendlyErrorBox } from '../ui.js';
+import { $, $$, esc, render, notice, busy, levelBadge, cap, showFormError, options, resultCard, stepHint, friendlyError, friendlyErrorBox } from '../ui.js';
 import { t } from '../i18n.js';
 import { ref, go } from '../app.js';
 
@@ -17,6 +17,8 @@ const MAIN = ['ph', 'nitrogen', 'phosphorus', 'potassium']; // shown first; the 
 let source = 'manual';
 let filePath = null;
 let lastAnalysis = null;
+let lastSaved = false;
+let lastPlan = null;
 
 function field([k, label, unit, step]) {
   return `<div class="field"><label for="soil-${k}">${esc(label)}${unit ? ` (${esc(unit)})` : ''}</label>
@@ -52,6 +54,9 @@ export function show(step) {
   }
   if (step === 'result') {
     if (!lastAnalysis) return go('soil', { replace: true });
+    // rebuilt on every visit so a language change re-renders the result in the new language
+    renderAnalysis(lastAnalysis, lastSaved);
+    if (lastPlan) renderPlan(lastPlan, { scroll: false });
     showStep('result');
     return;
   }
@@ -124,6 +129,8 @@ async function analyze() {
       a = await busy($('#soil-analyze-btn'), () => api.post('/soil/analyze', { values: v }), t('checking', 'Checking...'));
     }
     lastAnalysis = a;
+    lastSaved = saved;
+    lastPlan = null;
     renderAnalysis(a, saved);
     rememberGuestResult('Soil check', a.soil_score != null ? `Soil score ${a.soil_score}/100` : 'Soil values checked',
       a.deficiencies.length ? `Low: ${a.deficiencies.map(cap).join(', ')}` : 'No shortages in the values entered');
@@ -146,8 +153,7 @@ function renderAnalysis(a, saved) {
     details: `${a.soil_score != null ? `<p><strong>${esc(t('soilScore', 'Soil score'))}: ${a.soil_score}/100</strong> - share of tested values in the good range.</p>` : ''}
       ${a.problems.length ? notice('error', 'Some values were ignored', `<ul>${a.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`) : ''}
       <div class="table-wrap"><table><thead><tr><th>Value</th><th class="num">Your result</th><th>Rating</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${a.missing.length ? `<p class="small-print">Not tested: ${a.missing.map((m) => esc(cap(m))).join(', ')}.</p>` : ''}
-      ${basis(a.basis)}`,
+      ${a.missing.length ? `<p class="small-print">Not tested: ${a.missing.map((m) => esc(cap(m))).join(', ')}.</p>` : ''}`,
   }) + (saved ? `<p class="small-print">${esc(t('soilSaved', 'Saved to your records.'))}</p>` : ''));
 }
 
@@ -162,13 +168,14 @@ async function plan(e) {
       crop, growth_stage: $('#fert-stage').value || null,
       values: Object.keys(v).length ? v : null, land_id: session.loggedIn ? ($('#soil-land').value || null) : null,
     }), t('checking', 'Checking...'));
+    lastPlan = p;
     renderPlan(p);
   } catch (err) {
     render('#fertilizer-results', friendlyErrorBox(err, t('errPlan', 'Could not make a fertilizer plan')));
   }
 }
 
-function renderPlan(p) {
+function renderPlan(p, { scroll = true } = {}) {
   const needs = p.nutrient_needs.map((n) => `<tr><td><strong>${esc(n.nutrient)}</strong></td><td>${esc(cap(n.soil_rating))}</td>
     <td class="num">${n.range_kg_per_ha[0]}-${n.range_kg_per_ha[1]}</td><td class="num">${n.range_kg_per_acre[0]}-${n.range_kg_per_acre[1]}</td>
     <td>${esc(n.category)}</td><td>${esc(n.adjustment)}</td></tr>`).join('');
@@ -188,8 +195,7 @@ function renderPlan(p) {
       <div class="table-wrap"><table><thead><tr><th>When</th><th>Apply</th></tr></thead><tbody>${schedule}</tbody></table></div>
       ${p.micronutrients.length ? `<h3>Micronutrients</h3><ul>${p.micronutrients.map((m) => `<li><strong>${esc(m.nutrient)}:</strong> ${esc(m.category)}. ${esc(m.note)}</li>`).join('')}</ul>` : ''}
       ${p.amendments.length ? `<h3>Soil improvement</h3><ul>${p.amendments.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-      <p>${esc(p.safety)}</p>
-      ${basis(p.basis)}`,
+      <p>${esc(p.safety)}</p>`,
   }));
-  $('#fertilizer-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scroll) $('#fertilizer-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

@@ -1,7 +1,7 @@
 // Check my plant: photo -> plant (optional, "Not sure" by default) -> result. History lives at #/disease/history.
 import { api } from '../api.js';
 import { session, on, rememberGuestResult } from '../state.js';
-import { $, $$, esc, icon, render, notice, busy, levelBadge, meter, cap, fmtDate, basis, toast, resultCard, stepHint, friendlyError, friendlyErrorBox } from '../ui.js';
+import { $, $$, esc, icon, render, notice, busy, levelBadge, meter, cap, fmtDate, toast, resultCard, stepHint, friendlyError, friendlyErrorBox } from '../ui.js';
 import { t } from '../i18n.js';
 import { ref, go } from '../app.js';
 
@@ -33,7 +33,6 @@ export function init() {
 }
 
 function applyAudience() {
-  $('#disease-guest-note').classList.toggle('hidden', session.loggedIn);
   $('#disease-home-note').classList.toggle('hidden', !session.isHomeGrower);
 }
 
@@ -60,6 +59,9 @@ export function show(step) {
   }
   if (step === 'result') {
     if (!last) return go('disease', { replace: true });
+    // rebuilt on every visit so a language change re-renders the result in the new language
+    if (last.rejected) renderRejected(last.rejected);
+    else renderResult(last.result, last.photoUrl);
     showStep('result');
     return;
   }
@@ -69,7 +71,6 @@ export function show(step) {
 function fillCrops() {
   const info = ref.diseaseInfo;
   if (!info) return;
-  $('#supported-crops').textContent = info.supported_crops.join(', ');
   const sel = $('#disease-crop');
   if (sel.dataset.filled) return;
   const supported = info.supported_crops.map((c) => [c.toLowerCase(), c]);
@@ -165,25 +166,13 @@ function topPredictions(preds, title) {
     ${preds.map((p) => `<tr><td>${esc(p.crop)}</td><td>${esc(p.condition)}</td><td class="num">${pct(p.confidence)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-function about(r) {
-  const m = r.modelInfo || {};
-  return `<h3>${esc(t('aboutCheck', 'About this check'))}</h3>
-    <p><strong>Model:</strong> ${esc(m.modelName)}<br><strong>Trained on:</strong> ${esc(m.trainedOn)}</p>
-    <p class="notice-label">Limitations</p>${list(m.limitations)}
-    ${r.severity?.formula ? `<p><strong>Severity formula:</strong> ${esc(r.severity.formula)}</p>` : ''}
-    ${r.health?.formula ? `<p><strong>Leaf health score formula:</strong> ${esc(r.health.formula)}</p>` : ''}
-    ${r.plant_health?.formula ? `<p><strong>Plant Health Score:</strong> ${esc(r.plant_health.formula)}</p>` : ''}`;
-}
-
 function plantHealthBlock(ph) {
   if (!ph || ph.score == null) return '';
   const rows = ph.components.map((c) => `<tr><td>${esc(c.label)}</td><td>${c.used ? levelBadge('ok', 'Used') : '<span class="badge badge-neutral">Not available</span>'}</td>
-    <td class="num">${c.used ? `${esc(c.value)} (${Math.round(c.effective_weight * 100)}%)` : '-'}</td></tr>
-    <tr><td colspan="3" class="muted">${esc(c.detail)}</td></tr>`).join('');
+    <td class="num">${c.used ? esc(c.value) : '-'}</td></tr>`).join('');
   return `<h3>${icon('heart-pulse')} Plant Health Score: ${esc(ph.score)}/100 ${levelBadge(ph.band === 'good' ? 'good' : ph.band === 'poor' ? 'danger' : 'medium', cap(ph.band))}</h3>
     ${meter(ph.score, 100, ph.band === 'poor' ? 'danger' : ph.band === 'fair' ? 'neutral' : '')}
-    <div class="table-wrap" style="margin-top:0.75rem;"><table><thead><tr><th>Part</th><th>Status</th><th class="num">Score (weight)</th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${basis(ph.basis)}`;
+    <div class="table-wrap" style="margin-top:0.75rem;"><table><thead><tr><th>Part</th><th>Status</th><th class="num">Score</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function treatmentBlock(tr) {
@@ -223,7 +212,7 @@ function whereBlock(r, photoUrl) {
 
 function saveLine(r) {
   if (r.saved) return `<p class="small-print">${icon('circle-check')} ${esc(t('savedHistory', 'Saved to your plant checks.'))}</p>`;
-  return r.save_note ? `<p class="small-print">${esc(r.save_note)}</p>` : '';
+  return r.save_note ? `<p class="small-print">${esc(t('guestPhotoDiscarded', r.save_note))}</p>` : '';
 }
 
 export function renderResult(r, photoUrl, target = '#disease-results') {
@@ -232,7 +221,7 @@ export function renderResult(r, photoUrl, target = '#disease-results') {
     html = resultCard({
       tone: 'unknown', verdict: t('vInconclusive', 'We could not tell from this photo.'),
       next: [t('nextTryTips', 'Please take a new photo with these tips:')], badges: ['model'],
-      details: `<p>${esc(r.uncertainty.message)}</p>${topPredictions(r.top_predictions, t('unsureGuesses', 'The computer\'s unsure guesses (not a diagnosis)'))}${about(r)}`,
+      details: `<p>${esc(r.uncertainty.message)}</p>${topPredictions(r.top_predictions, t('unsureGuesses', 'The computer\'s unsure guesses (not a diagnosis)'))}`,
     }) + tips(r.retake_guidance);
   } else {
     const healthy = r.status === 'healthy';
@@ -254,12 +243,11 @@ export function renderResult(r, photoUrl, target = '#disease-results') {
           <dt>${esc(t('affectedArea', 'Leaf area affected'))}</dt><dd>${r.severity?.affectedAreaPercent ?? '-'}% (${esc(t('estimateWord', 'estimate'))})</dd>
           <dt>${esc(t('leafScore', 'Leaf health score'))}</dt><dd>${r.health?.score ?? '-'}/100</dd></dl>
         <p class="small-print">${esc(r.uncertainty.message)}</p>
-        ${basis(r.severity?.basis, 'Affected area')}
         ${whereBlock(r, photoUrl)}
         ${plantHealthBlock(r.plant_health)}
         ${treatmentBlock(r.treatment)}
         ${topPredictions(r.top_predictions, t('otherPossibilities', 'Other possibilities the computer considered'))}
-        ${about(r)}`,
+        `,
     });
   }
   render(target, html + saveLine(r));
@@ -334,8 +322,7 @@ async function showScan(id, button) {
           <dt>Crop / stage</dt><dd>${esc(cap(s.crop) || '-')} / ${esc(cap(s.growth_stage) || '-')}</dd>
           <dt>${esc(t('affectedArea', 'Leaf area affected'))}</dt><dd>${s.affected_area_percent != null ? `${s.affected_area_percent}% (${esc(t('estimateWord', 'estimate'))})` : '-'}</dd>
           <dt>${esc(t('leafScore', 'Leaf health score'))}</dt><dd>${s.health_score ?? '-'}</dd>
-          <dt>Plant Health Score</dt><dd>${s.plant_health_score ?? '-'}</dd>
-          <dt>Model</dt><dd>${esc(s.model_version)}</dd></dl>
+          <dt>Plant Health Score</dt><dd>${s.plant_health_score ?? '-'}</dd></dl>
         ${s.uncertainty_message ? `<p class="small-print">${esc(s.uncertainty_message)}</p>` : ''}
         <div class="img-pair">
           ${photo ? `<figure><img src="${photo}" alt="Leaf photo"><figcaption>${esc(t('yourPhoto', 'Your photo'))}</figcaption></figure>` : ''}

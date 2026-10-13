@@ -57,7 +57,7 @@ def test_irrigation_water_balance():
 
 def test_weather_endpoint_fails_gracefully_offline(client):
     r = client.get(f"{API}/weather/report", params={"city": "Pune"})
-    assert r.status_code == 503 and "OFFLINE_MODE" in r.json()["detail"]
+    assert r.status_code == 503 and "not available" in r.json()["detail"] and "OFFLINE_MODE" not in r.json()["detail"]
     assert client.get(f"{API}/weather/report").status_code == 422
     assert client.get(f"{API}/weather/report", params={"city": "Pune", "stage": "bogus"}).status_code == 422
 
@@ -70,6 +70,6 @@ def test_weather_endpoint_with_stubbed_api(client, monkeypatch):
     assert r.status_code == 200, r.text
     body = r.json()
     assert "Heavy rain" in titles(body) and body["irrigation"]["crop"] == "wheat"
-    assert "rule-based" in body["basis"]
+    assert "basis" not in body and "source" not in body and "kc" not in body["irrigation"]
     other = register(client)
     assert client.get(f"{API}/weather/report", params={"land_id": land["land_id"]}, headers=other["headers"]).status_code == 404

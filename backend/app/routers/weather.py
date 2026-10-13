@@ -30,9 +30,12 @@ def resolve_location(db: Session, farmer: Farmer | None, land_id: str | None, ci
         place = weather.geocode(city)
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
-    except weather.WeatherUnavailable as e:
-        raise HTTPException(status_code=503, detail=str(e))
+    except weather.WeatherUnavailable:
+        raise HTTPException(status_code=503, detail=UNAVAILABLE)
     return place["latitude"], place["longitude"], place["label"], land
+
+
+UNAVAILABLE = "The weather service is not available right now. Please try again later."
 
 
 @router.get("/report")
@@ -51,8 +54,8 @@ def report(
     la, lo, label, land = resolve_location(db, farmer, land_id, city, lat, lon)
     try:
         raw = weather.fetch_forecast(la, lo)
-    except weather.WeatherUnavailable as e:
-        raise HTTPException(status_code=503, detail=f"{e}. Please try again later.")
+    except weather.WeatherUnavailable:
+        raise HTTPException(status_code=503, detail=UNAVAILABLE)
     return weather.build_report(
         raw, label, crop=(crop or "").lower() or None, stage=stage,
         soil_type=getattr(land, "soil_type", None), irrigation_type=getattr(land, "irrigation_type", None),

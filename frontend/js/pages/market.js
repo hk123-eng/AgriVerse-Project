@@ -49,7 +49,7 @@ async function load() {
       : `${fmtRs(refp.price_per_quintal.low)} - ${fmtRs(refp.price_per_quintal.high)}`;
     const crop = cap(r.commodity);
     const live = r.source === 'live' && r.records.length;
-    const refDetails = `<h3>${esc(crop)} reference price</h3><p><strong>${refText}</strong> per quintal - ${esc(refp.basis)}</p>
+    const refDetails = `<h3>${esc(crop)} reference price</h3><p><strong>${refText}</strong> per quintal - ${esc(refp.label)}</p>
       ${refp.is_msp ? '<p class="small-print">MSP is the government support price for procurement. Mandi prices can be higher or lower.</p>' : ''}`;
     let card;
     if (live) {
@@ -58,7 +58,7 @@ async function load() {
         verdict: t('vPriceLive', '{crop}: mandi prices are mostly around {price} per quintal.', { crop, price: fmtRs(r.summary.modal_median) }),
         next: [t('nextPriceLive', 'Prices differ by market and quality. Compare a few markets before you sell.')],
         badges: ['live'],
-        details: `<p>${r.summary.markets} markets. Modal price range: ${fmtRs(r.summary.modal_min)} - ${fmtRs(r.summary.modal_max)} per quintal. ${esc(r.source_name)}.</p>
+        details: `<p>${r.summary.markets} markets. Modal price range: ${fmtRs(r.summary.modal_min)} - ${fmtRs(r.summary.modal_max)} per quintal.</p>
           <p class="small-print">${esc(r.note)}</p>
           <div class="table-wrap"><table><thead><tr><th>Market</th><th>District, state</th><th>Variety</th><th>Date</th><th class="num">Min</th><th class="num">Max</th><th class="num">Modal</th></tr></thead><tbody>
           ${r.records.map((x) => `<tr><td>${esc(x.market)}</td><td>${esc(x.district)}, ${esc(x.state)}</td><td>${esc(x.variety)}</td><td>${esc(x.arrival_date)}</td>

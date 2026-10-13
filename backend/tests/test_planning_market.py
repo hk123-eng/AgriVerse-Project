@@ -17,22 +17,26 @@ def test_crop_recommend_ranks_and_labels_method(client):
     body = client.post(f"{API}/crop/recommend", json=CROP_INPUT).json()
     recs = body["recommendations"]
     assert recs and all(0 <= r["suitability"] <= 100 for r in recs)
-    assert body["method"]["type"] in ("trained model", "rule-based heuristic")
-    if body["method"]["type"] == "trained model":
-        assert recs[0]["crop"] == "rice"  # a row taken from the training data
-        assert body["method"]["test_accuracy"] is not None and body["method"]["limitations"]
+    assert recs[0]["crop"] == "rice"  # a row taken from the training data
+    # data abstraction: no model name, accuracy, dataset or file path in the response
+    assert set(body["method"]) == {"out_of_range_inputs", "warning"} and "basis" not in body
 
 
 def test_crop_recommend_season_and_water_filters(client):
     body = client.post(f"{API}/crop/recommend", json={**CROP_INPUT, "season": "rabi", "water_availability": "rainfed"}).json()
-    top = body["recommendations"][0]
-    assert top["season_fit"] is not False and top["water_fit"] is not False
+    recs = body["recommendations"]
+    # a near-zero crop that happens to fit must never outrank the model's real match: rice stays, flagged
+    assert all(r["suitability"] >= 1.0 for r in recs)
+    assert recs[0]["crop"] == "rice" and recs[0]["water_fit"] is False and recs[0]["notes"]
+    # with enough water the same numbers give rice and no water warning
+    body = client.post(f"{API}/crop/recommend", json={**CROP_INPUT, "water_availability": "assured"}).json()
+    assert body["recommendations"][0]["water_fit"] is not False
 
 
 def test_crop_recommend_flags_out_of_range(client):
     body = client.post(f"{API}/crop/recommend", json={**CROP_INPUT, "nitrogen": 400}).json()
-    if body["method"]["type"] == "trained model":
-        assert "N" in body["method"]["out_of_range_inputs"] and body["method"]["warning"]
+    assert "N" in body["method"]["out_of_range_inputs"] and body["method"]["warning"]
+    assert "model" not in body["method"]["warning"].lower()
 
 
 def test_rotation(client):
@@ -59,7 +63,7 @@ def test_yield_profit_ranges(client):
     assert body["yield_kg"] == {"low": 3000, "high": 4500}
     assert body["revenue"] == {"low": 72750, "high": 109125}
     assert body["profit"] == {"low": 57750, "high": 94125}
-    assert "MSP" in body["price_per_quintal"]["basis"] and "not a trained" in body["yield_basis"]
+    assert "MSP" in body["price_per_quintal"]["label"] and "yield_basis" not in body and "basis" not in body
     assert client.post(f"{API}/expense/estimate", json={"crop": "wheat", "area_acres": 0}).status_code == 422
 
 

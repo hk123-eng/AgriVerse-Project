@@ -73,9 +73,6 @@ export function errorBox(err, title = 'Something went wrong') {
   return notice('error', title, `<p>${esc(err?.message || String(err))}</p>`);
 }
 
-export function basis(text, label = 'How this was calculated') {
-  return text ? `<p class="basis"><strong>${esc(label)}:</strong> ${esc(text)}</p>` : '';
-}
 
 export async function busy(button, fn, label = 'Working...') {
   if (!button) return fn();

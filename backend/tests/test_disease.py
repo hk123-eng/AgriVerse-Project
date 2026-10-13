@@ -106,7 +106,7 @@ def test_detect_diseased_full_response(client, stub_model):
     body = r.json()
     assert body["status"] == "diseased" and body["is_healthy"] is False
     assert body["prediction"]["condition"] == "Early blight" and body["prediction"]["crop"] == "Tomato"
-    assert body["severity"]["level"] in ("Mild", "Moderate", "Severe") and "formula" in body["severity"]
+    assert body["severity"]["level"] in ("Mild", "Moderate", "Severe") and "formula" not in body["severity"]
     assert 0 <= body["health"]["score"] <= 100
     assert body["treatment"]["active_ingredient_classes"] and body["treatment"]["safety"]
     ph = body["plant_health"]
@@ -189,4 +189,4 @@ def test_model_unavailable_returns_503(client, monkeypatch):
 
 def test_info_lists_supported_crops(client):
     body = client.get(f"{API}/disease/info").json()
-    assert "Tomato" in body["supported_crops"] and body["model"]["limitations"]
+    assert "Tomato" in body["supported_crops"] and "model" not in body

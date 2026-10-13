@@ -2,7 +2,7 @@
 // the place is asked only when none is known. Everything else is under "See more details".
 import { api } from '../api.js';
 import { session, prefs, on, rememberGuestResult, answers } from '../state.js';
-import { $, $$, esc, icon, render, busy, levelBadge, riskBadge, cap, fmtDate, basis, showFormError, options, resultCard, friendlyErrorBox } from '../ui.js';
+import { $, $$, esc, icon, render, busy, levelBadge, riskBadge, cap, fmtDate, showFormError, options, resultCard, friendlyErrorBox } from '../ui.js';
 import { t } from '../i18n.js';
 import { ref, go } from '../app.js';
 
@@ -122,19 +122,13 @@ function renderReport(r) {
     badges: ['live', 'rule'],
     details: `<h3>${icon(weatherIcon(null))} ${esc(r.location)}</h3>
       <p>${Math.round(c.temperature)}&deg;C, ${esc(c.weather)} (feels ${Math.round(c.feels_like)}&deg;C). Humidity ${c.humidity}%. Wind ${Math.round(c.wind_kmh)} km/h. Rain now ${c.precipitation} mm.</p>
-      <p class="small-print">Source: ${esc(r.source)}</p>
       <h3>Alerts</h3><ul class="list-plain">${alerts}</ul>
-      <p class="small-print">Thresholds: heavy rain 64.5 mm/day (IMD), heat 40 C, extreme heat 45 C, cold 4 C, frost 2 C, strong wind gusts 40 km/h.</p>
       <h3>7-day forecast</h3><div class="forecast">${days}</div>
-      <p class="small-print">Spray OK = wind under 15 km/h, under 1 mm rain, rain chance under 40% and no rain of 5 mm or more the next day.</p>
       <h3>Watering ${levelBadge(irr.status === 'irrigate' ? 'high' : irr.status === 'monitor' ? 'medium' : 'ok', cap(irr.status))}</h3>
-      <dl class="kv"><dt>Crop water use (3 days)</dt><dd>${irr.crop_water_use_3day_mm} mm (Kc ${irr.kc} x ET0 ${irr.et0_3day_mm} mm)</dd>
-        <dt>Useful rain (3 days)</dt><dd>${irr.effective_rain_3day_mm} mm</dd><dt>Shortfall</dt><dd>${irr.deficit_mm} mm</dd></dl>
-      ${basis(irr.basis)}
+      <p>${esc(irr.advice)}</p>
       <h3>Disease risk from weather (next 72 hours)</h3>
-      <div class="table-wrap"><table><thead><tr><th>Disease group</th><th>Risk</th><th>Why</th></tr></thead><tbody>
-      ${r.disease_risk.map((d) => `<tr><td>${esc(d.label)}</td><td>${riskBadge(d.risk)}</td><td>${esc(d.reason)}</td></tr>`).join('')}</tbody></table></div>
-      <h3>Farming advice</h3><ul>${r.advice.map((a) => `<li><strong>${esc(a.title)}:</strong> ${esc(a.text)}</li>`).join('')}</ul>
-      ${basis(r.basis)}`,
+      <div class="table-wrap"><table><thead><tr><th>Disease group</th><th>Risk</th></tr></thead><tbody>
+      ${r.disease_risk.map((d) => `<tr><td>${esc(d.label)}</td><td>${riskBadge(d.risk)}</td></tr>`).join('')}</tbody></table></div>
+      <h3>Farming advice</h3><ul>${r.advice.map((a) => `<li><strong>${esc(a.title)}:</strong> ${esc(a.text)}</li>`).join('')}</ul>`,
   }));
 }

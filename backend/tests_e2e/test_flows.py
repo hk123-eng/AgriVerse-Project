@@ -167,7 +167,6 @@ def test_entry_home_grower_path(page, server):
     page.goto(f"{base}/#/disease")
     expect(page.locator("#disease-home-note")).to_be_visible()
     expect(page.locator("#disease-home-note")).to_contain_text("lawn grass")
-    expect(page.locator("#supported-crops")).not_to_have_text("loading...")
 
     # treatment order for home growers: organic and cultural first, chemical last, stronger safety note
     order = page.evaluate("""async () => {

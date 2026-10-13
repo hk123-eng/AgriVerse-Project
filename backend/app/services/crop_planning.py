@@ -1,5 +1,4 @@
 """Crop recommendation, rotation, seasonal planning, yield and profit estimates."""
-import json
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -24,6 +23,7 @@ DATASET_CROPS = {
     "jute": ("Jute", ["kharif"], "high"), "coffee": ("Coffee", ["perennial"], "high"),
 }
 FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
+MIN_MODEL_SUITABILITY = 1.0  # %, model probability below which a crop is not listed
 
 
 @lru_cache(maxsize=1)
@@ -32,10 +32,7 @@ def _model_bundle():
     if not path.exists():
         return None
     import joblib
-    bundle = joblib.load(path)
-    metrics_path = ARTIFACTS / "crop_model_metrics.json"
-    bundle["metrics"] = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
-    return bundle
+    return joblib.load(path)
 
 
 def _fits(seasons: list[str], water: str, season: str | None, water_availability: str | None) -> tuple[bool | None, bool | None, list[str]]:
@@ -67,22 +64,13 @@ def recommend(inputs: dict, season: str | None, water_availability: str | None, 
             season_fit, water_fit, notes = _fits(seasons, water, season, water_availability)
             rows.append({"crop": cls, "crop_name": name, "suitability": round(float(p) * 100, 1), "seasons": seasons,
                          "water_requirement": water, "season_fit": season_fit, "water_fit": water_fit, "notes": notes})
-        m = bundle.get("metrics", {})
+        # Data abstraction: only the result and a plain-language warning leave the server, never the model,
+        # its dataset, accuracy figures or file paths (those are in crop_model_metrics.json for developers).
         method = {
-            "type": "trained model",
-            "model": m.get("model", "RandomForestClassifier"),
-            "dataset": (m.get("dataset") or {}).get("name"),
-            "test_accuracy": m.get("test_accuracy"),
-            "test_accuracy_with_measurement_noise": m.get("test_accuracy_with_measurement_noise"),
-            "crops_covered": len(bundle["classes"]),
             "out_of_range_inputs": ood,
-            "warning": (f"Inputs outside the training data range: {', '.join(ood)}. The model is extrapolating - treat results as unreliable."
+            "warning": (f"Some of your values are outside the usual range ({', '.join(ood)}). Treat this result with care."
                         if ood else None),
-            "limitations": m.get("limitations", []),
-            "metrics_file": "backend/app/ml/artifacts/crop_model_metrics.json",
         }
-        basis = ("Suitability = probability from a Random Forest trained on the public Crop Recommendation Dataset "
-                 "(soil N-P-K, pH, temperature, humidity, rainfall). Season and water fit are rule-based checks added on top.")
     else:
         for name, rng in CROP_RANGES.items():
             s = score_crop(rng, inputs["N"], inputs["P"], inputs["K"], inputs["temperature"], inputs["humidity"], inputs["ph"], inputs["rainfall"])
@@ -91,15 +79,19 @@ def recommend(inputs: dict, season: str | None, water_availability: str | None, 
             rows.append({"crop": name.lower(), "crop_name": name, "suitability": round(s * 100, 1), "seasons": seasons,
                          "water_requirement": rng["water"].lower(), "season_fit": season_fit, "water_fit": water_fit, "notes": notes})
         rows.sort(key=lambda r: -r["suitability"])
-        method = {"type": "rule-based heuristic", "warning": "Trained model artifact not found - run ml_training/train_crop_model.py."}
-        basis = "rule-based nearest-range match over published agronomic ranges - not a trained model"
+        method = {"out_of_range_inputs": [], "warning": None}
+
+    if bundle:
+        # Crops the model gives (almost) no chance are not matches at all, so the season / water penalty below
+        # must never lift them above a likely crop. Probabilities sum to 100% over 22 crops, so one always remains.
+        rows = [r for r in rows if r["suitability"] >= MIN_MODEL_SUITABILITY]
 
     def rank_key(r):
         penalty = (r["season_fit"] is False) + (r["water_fit"] is False)
         return (penalty, -r["suitability"])
 
     rows.sort(key=rank_key)
-    return {"recommendations": rows[:top_n], "method": method, "basis": basis, "season": season, "water_availability": water_availability}
+    return {"recommendations": rows[:top_n], "method": method, "season": season, "water_availability": water_availability}
 
 
 def rotation_plan(previous_crop: str, next_season: str | None, water_availability: str | None) -> dict:
@@ -120,8 +112,7 @@ def rotation_plan(previous_crop: str, next_season: str | None, water_availabilit
     return {
         "previous_crop": prev, "previous_family": ck.CROPS[prev]["family"], "next_season": season,
         "recommended": [o for o in options if o["score"] > 0][:5], "avoid": [o for o in options if o["score"] < 0],
-        "all_options": options, "rules": rotation.__doc__.strip(),
-        "basis": "documented rule-based knowledge table (crop families, legumes, break crops, common Indian sequences) - not a trained model",
+        "all_options": options,
     }
 
 
@@ -151,7 +142,7 @@ def season_plan(season: str | None, water_availability: str | None, soil_type: s
         tasks.append({"when": "Throughout", "task": "Heavy soil: ensure drainage during heavy rain to avoid waterlogging."})
     return {"season": season, "season_label": info["label"], "sowing_window": info["sowing"], "harvest_window": info["harvest"],
             "crops": crops, "tasks": tasks,
-            "basis": "reference crop calendar for India (typical windows; local timing varies by state and rainfall onset)"}
+            "note": "Typical windows for India; local timing varies by state and rainfall onset."}
 
 
 def yield_profit(crop: str, area_acres: float, costs: dict) -> dict:
@@ -173,8 +164,7 @@ def yield_profit(crop: str, area_acres: float, costs: dict) -> dict:
     return {
         "crop": crop, "area_acres": area_acres,
         "yield_kg": {"low": yield_kg[0], "high": yield_kg[1]},
-        "yield_basis": f"typical range {y_lo}-{y_hi} t/ha for India (reference data, not a trained yield model)",
-        "price_per_quintal": {"low": p_lo, "high": p_hi, "basis": c["price_basis"]},
+        "price_per_quintal": {"low": p_lo, "high": p_hi, "label": c["price_basis"]},
         "revenue": {"low": revenue[0], "high": revenue[1]},
         "total_cost": total_cost,
         "cost_per_acre": round(total_cost / area_acres) if area_acres else None,
@@ -182,6 +172,6 @@ def yield_profit(crop: str, area_acres: float, costs: dict) -> dict:
         "break_even_price_per_quintal": {"low": break_even[0], "high": break_even[1]},
         "expense_breakdown": breakdown,
         "risk": "loss likely" if profit[1] < 0 else "loss possible" if profit[0] < 0 else "profit likely within the reference range",
-        "basis": "Ranges, not predictions: yield range x reference price range minus your entered costs. "
-                 "Weather, pests, variety and the actual market price can move the result outside this range.",
+        "note": "These are ranges, not predictions. Weather, pests, variety and the actual market price "
+                "can move the result outside this range.",
     }

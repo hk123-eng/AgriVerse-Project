@@ -7,9 +7,14 @@ input order requests, storage tracking, market prices, government schemes, compl
 Stack: **FastAPI + SQLAlchemy** backend, **vanilla HTML/CSS/JS** frontend (ES modules, no build step), served
 by the backend on one origin.
 
-> Honesty rule used throughout: every output says how it was produced. Heuristics are labeled "rule-based",
-> reference tables are labeled as reference data, and only the crop-recommendation model and the disease
-> classifier are trained models (see their metrics). Nothing invents brand names or exact pesticide/fertilizer doses.
+> Honesty rule used throughout: every output carries a short badge saying what kind of answer it is ("Computer
+> guess", "Rule-based", "Live data", "Reference data", "Estimate"). Nothing invents brand names or exact
+> pesticide/fertilizer doses.
+>
+> Data abstraction: screens and API responses show results and what to do next, never how they are computed -
+> no model names, training data, accuracy figures, formulas, thresholds or outside service names. Those are
+> documented for developers in `docs/MODEL_CARD.md` and the code; `backend/tests/test_data_abstraction.py`
+> sweeps every public endpoint and fails on a leak.
 
 ---
 
@@ -34,7 +39,7 @@ the visitor's access level.
 alone), one or two lines on what to do next, small tappable honesty badges (**Estimate**, **Rule-based**,
 **Live data**, **Reference data**, **Computer guess**) that open a short explanation, one fixed safety line on
 pesticide or fertilizer advice (a stronger home-garden line for home growers), and **See more details** holding
-everything else. The full basis texts that used to be shown under each result are kept inside the details.
+everything else.
 
 **Guidance.** A skippable 3-card guide is shown once (again from More or Help). Help gives a short tip and an
 example for the current screen. Errors are in plain words (no connection, too many tries, service down).
