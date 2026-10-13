@@ -54,6 +54,16 @@ def health():
     return {"status": "ok", "env": config.APP_ENV, "disease_model_loaded": disease_model.is_loaded()}
 
 
+class FrontendFiles(StaticFiles):
+    """The frontend has no build step, so file names never change between releases. "no-cache" makes the browser
+    revalidate every file (a cheap 304 via ETag when unchanged) instead of running a stale copy after an update."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 # Serve the vanilla-JS frontend from the same origin (no CORS needed in that setup).
 if config.FRONTEND_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=str(config.FRONTEND_DIR), html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=str(config.FRONTEND_DIR), html=True), name="frontend")

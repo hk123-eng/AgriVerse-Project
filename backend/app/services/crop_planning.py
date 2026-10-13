@@ -24,6 +24,7 @@ DATASET_CROPS = {
     "jute": ("Jute", ["kharif"], "high"), "coffee": ("Coffee", ["perennial"], "high"),
 }
 FEATURES = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
+MIN_MODEL_SUITABILITY = 1.0  # %, model probability below which a crop is not listed
 
 
 @lru_cache(maxsize=1)
@@ -93,6 +94,11 @@ def recommend(inputs: dict, season: str | None, water_availability: str | None, 
         rows.sort(key=lambda r: -r["suitability"])
         method = {"type": "rule-based heuristic", "warning": "Trained model artifact not found - run ml_training/train_crop_model.py."}
         basis = "rule-based nearest-range match over published agronomic ranges - not a trained model"
+
+    if bundle:
+        # Crops the model gives (almost) no chance are not matches at all, so the season / water penalty below
+        # must never lift them above a likely crop. Probabilities sum to 100% over 22 crops, so one always remains.
+        rows = [r for r in rows if r["suitability"] >= MIN_MODEL_SUITABILITY]
 
     def rank_key(r):
         penalty = (r["season_fit"] is False) + (r["water_fit"] is False)

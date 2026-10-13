@@ -25,8 +25,14 @@ def test_crop_recommend_ranks_and_labels_method(client):
 
 def test_crop_recommend_season_and_water_filters(client):
     body = client.post(f"{API}/crop/recommend", json={**CROP_INPUT, "season": "rabi", "water_availability": "rainfed"}).json()
-    top = body["recommendations"][0]
-    assert top["season_fit"] is not False and top["water_fit"] is not False
+    recs = body["recommendations"]
+    if body["method"]["type"] == "trained model":
+        # a near-zero crop that happens to fit must never outrank the model's real match: rice stays, flagged
+        assert all(r["suitability"] >= 1.0 for r in recs)
+        assert recs[0]["crop"] == "rice" and recs[0]["water_fit"] is False and recs[0]["notes"]
+    # with enough water the same numbers give rice and no water warning
+    body = client.post(f"{API}/crop/recommend", json={**CROP_INPUT, "water_availability": "assured"}).json()
+    assert body["recommendations"][0]["water_fit"] is not False
 
 
 def test_crop_recommend_flags_out_of_range(client):

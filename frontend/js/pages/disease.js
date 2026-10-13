@@ -33,7 +33,6 @@ export function init() {
 }
 
 function applyAudience() {
-  $('#disease-guest-note').classList.toggle('hidden', session.loggedIn);
   $('#disease-home-note').classList.toggle('hidden', !session.isHomeGrower);
 }
 
@@ -60,6 +59,9 @@ export function show(step) {
   }
   if (step === 'result') {
     if (!last) return go('disease', { replace: true });
+    // rebuilt on every visit so a language change re-renders the result in the new language
+    if (last.rejected) renderRejected(last.rejected);
+    else renderResult(last.result, last.photoUrl);
     showStep('result');
     return;
   }
@@ -69,7 +71,6 @@ export function show(step) {
 function fillCrops() {
   const info = ref.diseaseInfo;
   if (!info) return;
-  $('#supported-crops').textContent = info.supported_crops.join(', ');
   const sel = $('#disease-crop');
   if (sel.dataset.filled) return;
   const supported = info.supported_crops.map((c) => [c.toLowerCase(), c]);
@@ -223,7 +224,7 @@ function whereBlock(r, photoUrl) {
 
 function saveLine(r) {
   if (r.saved) return `<p class="small-print">${icon('circle-check')} ${esc(t('savedHistory', 'Saved to your plant checks.'))}</p>`;
-  return r.save_note ? `<p class="small-print">${esc(r.save_note)}</p>` : '';
+  return r.save_note ? `<p class="small-print">${esc(t('guestPhotoDiscarded', r.save_note))}</p>` : '';
 }
 
 export function renderResult(r, photoUrl, target = '#disease-results') {
