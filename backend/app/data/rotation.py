@@ -42,24 +42,24 @@ def rotation_score(previous: str, candidate: str, family_of) -> tuple[int, list[
     score, reasons = 0, []
     if candidate == previous:
         score -= 3
-        reasons.append("R1: same crop as previous season - higher pest/disease carry-over")
+        reasons.append("Same crop as previous season - higher pest/disease carry-over")
     elif family_of(candidate) == family_of(previous):
         score -= 2
-        reasons.append(f"R2: same family ({family_of(candidate)}) as {previous} - shared pests and pathogens")
+        reasons.append(f"Same family ({family_of(candidate)}) as {previous} - shared pests and pathogens")
     if candidate in LEGUMES and previous not in LEGUMES:
         score += 2
-        reasons.append("R3: legume after a non-legume adds biologically fixed nitrogen")
+        reasons.append("Legume after a non-legume adds biologically fixed nitrogen")
     if candidate in CEREALS and previous in LEGUMES:
         score += 1
-        reasons.append(f"R4: cereal can use residual nitrogen left by {previous}")
+        reasons.append(f"Cereal can use residual nitrogen left by {previous}")
     if (previous, candidate) in GOOD_SEQUENCES:
         score += 2
-        reasons.append(f"R5: {previous} followed by {candidate} is a widely practiced sequence")
+        reasons.append(f"{previous.capitalize()} followed by {candidate} is a widely practiced sequence")
     shared = SHARED_DISEASES.get(frozenset({previous, candidate}))
     if shared:
         score -= 2
-        reasons.append(f"R6: shares {shared}")
+        reasons.append(f"Shares {shared}")
     if candidate in BREAK_CROPS and candidate != previous:
         score += 1
-        reasons.append(f"R7: break crop - {BREAK_CROPS[candidate]}")
+        reasons.append(f"Break crop - {BREAK_CROPS[candidate]}")
     return score, reasons

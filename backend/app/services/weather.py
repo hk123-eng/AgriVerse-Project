@@ -261,7 +261,8 @@ def build_report(raw: dict, location_label: str, crop: str | None = None, stage:
             "wind_kmh": cur.get("wind_speed_10m"), "weather": WEATHER_CODES.get(cur.get("weather_code"), "Unknown"),
         },
         "daily": days,
-        "alerts": alerts(days),
+        # most serious first, so the headline shows the alert that matters most (then the earliest)
+        "alerts": sorted(alerts(days), key=lambda x: (x["level"] != "severe", x["date"])),
         "spray_windows": sprays,
         "disease_risk": disease_risk(raw, days),
         "irrigation": irrigation_advice(days, crop, stage, soil_type, irrigation_type),

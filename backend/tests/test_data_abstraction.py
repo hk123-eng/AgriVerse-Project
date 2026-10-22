@@ -5,6 +5,8 @@ outside service names, internal file paths or config names.
 
 Every public endpoint a guest can call is swept here; a new leak fails this test.
 """
+import re
+
 import images
 from app.services import weather
 from conftest import API, add_land, register
@@ -38,6 +40,8 @@ def leaks(obj, path="$"):
     elif isinstance(obj, str):
         low = obj.lower()
         out += [(path, f"mentions '{w}'") for w in FORBIDDEN_TEXT if w in low]
+        if re.match(r"R[1-7]: ", obj):
+            out.append((path, "internal rule code"))
     return out
 
 
