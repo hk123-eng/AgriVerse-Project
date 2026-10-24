@@ -160,6 +160,21 @@ cd backend
 
 The password is read from `ADMIN_PASSWORD` or prompted. An officer sees only their own district.
 
+### Deploying with Docker (Hugging Face Spaces)
+
+The `Dockerfile` builds a CPU-only image that serves the app on port 7860 with `APP_ENV=prod`. To run it on a free
+Hugging Face Space:
+
+1. Create a Space on huggingface.co with **SDK: Docker**.
+2. In the Space's *Settings -> Variables and secrets*, add the secret `JWT_SECRET` (32+ random characters:
+   `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Optional: `OFFICER_PASSWORD` creates a district
+   officer account at start-up (`OFFICER_USERNAME`, `OFFICER_DISTRICT`, `OFFICER_STATE` default to `officer_pune`, Pune,
+   Maharashtra).
+3. From the repository root run `sh tools/deploy_hf_space.sh <hf-username>/<space-name>` and sign in with a Hugging
+   Face access token that has write permission.
+
+The free Space's disk is not persistent: accounts and saved records are reset when the Space restarts or rebuilds.
+
 ## 3. Environment variables
 
 See [.env.example](.env.example). Key ones:
