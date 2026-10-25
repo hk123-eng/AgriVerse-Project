@@ -13,7 +13,9 @@ MODE="${2:-}"
 ROOT="$(git rev-parse --show-toplevel)"
 WORK="$(mktemp -d)"
 git -C "$ROOT" archive HEAD | tar -x -C "$WORK"
-rm -rf "$WORK/docs"   # reports and screenshots are not needed to run the app
+# Only what the app needs to run: reports, screenshots and the training experiments (with their chart images) stay out.
+rm -rf "$WORK/docs" "$WORK/backend/ml_training"
+find "$WORK" \( -name "*.db" -o -name "*.db.bak-*" -o -name "*.sqlite*" \) -exec rm -f {} +   # never ship user data
 
 if [ "$MODE" = "--docker" ]; then
   HEADER='---\ntitle: AgriVerse\nemoji: 🌱\ncolorFrom: green\ncolorTo: yellow\nsdk: docker\napp_port: 7860\npinned: false\n---\n\n'
@@ -31,6 +33,10 @@ fi
 
 cd "$WORK"
 git init -q -b main
+# Hugging Face accepts binary files only through Git LFS: the trained crop model and the image reference vectors
+git lfs install --local >/dev/null
+git lfs track "*.joblib" "*.npz" "*.png" "*.jpg" "*.ico" "*.pdf" >/dev/null
+git add .gitattributes
 git add -A
 git -c user.name="$(git -C "$ROOT" config user.name)" -c user.email="$(git -C "$ROOT" config user.email)" \
   commit -q -m "Deploy AgriVerse"
