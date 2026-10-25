@@ -27,7 +27,7 @@ else
       "$WORK/backend/requirements.txt"; } > "$WORK/requirements.txt"
   printf 'libgl1\nlibglib2.0-0\n' > "$WORK/packages.txt"
 fi
-{ printf "$HEADER"; cat "$WORK/README.md"; } > "$WORK/README.tmp" && mv "$WORK/README.tmp" "$WORK/README.md"
+{ printf -- "$HEADER"; cat "$WORK/README.md"; } > "$WORK/README.tmp" && mv "$WORK/README.tmp" "$WORK/README.md"
 
 cd "$WORK"
 git init -q -b main
