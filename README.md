@@ -1,5 +1,7 @@
 # AgriVerse
 
+[![CI](https://github.com/hk123-eng/AgriVerse-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/hk123-eng/AgriVerse-Project/actions/workflows/ci.yml)
+
 A mobile-first farming assistant: plant disease detection with treatment guidance, soil-report reading and
 fertilizer planning, weather intelligence, crop planning, and small marketplace tools (equipment rental,
 input order requests, storage tracking, market prices, government schemes, complaints to the district office).
@@ -15,6 +17,20 @@ by the backend on one origin.
 > no model names, training data, accuracy figures, formulas, thresholds or outside service names. Those are
 > documented for developers in `docs/MODEL_CARD.md` and the code; `backend/tests/test_data_abstraction.py`
 > sweeps every public endpoint and fails on a leak.
+
+## Screenshots
+
+| Home | The same screen in Telugu | Soil report result | Weather advice | What to grow |
+|---|---|---|---|---|
+| ![Home screen with five large buttons: plant check, soil, weather, what to grow and market prices](docs/screenshots/home.png) | ![Home screen in Telugu](docs/screenshots/telugu.png) | ![Soil result listing the nutrients the soil is low in](docs/screenshots/soil.png) | ![Weather result with watering and spraying advice](docs/screenshots/weather.png) | ![Three crop suggestions for the season](docs/screenshots/grow.png) |
+
+The soil result uses a made-up sample report. The weather is a live forecast for Guntur from the day of the screenshot.
+
+## How good is the plant check?
+
+Very good on tidy lab photos, not yet good on real farm photos. When it gives an answer, it is right about 96% of the
+time on lab photos and about 53% on field photos. It also declines to answer most field photos. The full results are in
+the [model card](docs/MODEL_CARD.md).
 
 ---
 
@@ -194,9 +210,11 @@ See [.env.example](.env.example). Key ones:
 
 ## 4. Tests
 
+GitHub Actions runs these on every push to `main` and every pull request (`.github/workflows/ci.yml`).
+
 ```bash
 cd backend
-../.venv/Scripts/python -m pytest                    # 109 API/unit tests (model stubbed where needed, offline)
+../.venv/Scripts/python -m pytest                    # 135 API/unit tests (model stubbed where needed, offline)
 ../.venv/Scripts/python -m pytest tests_e2e          # 24 Playwright browser tests (uses installed Edge/Chrome)
 python ../tools/check_dom_ids.py ../frontend         # IDs used by the JS, label for= and aria-* references exist; no duplicate IDs
 python ../tools/check_emoji.py ..                    # no emoji / variation selectors / emoji ZWJ sequences

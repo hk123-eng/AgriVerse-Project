@@ -9,7 +9,7 @@ What runs where:
 | Metrics + decision (`evaluate_candidates.py`) | your laptop | reads only the small prediction files, so every candidate is scored by the same code |
 
 **No accounts or tokens are needed.** Every dataset used is public on Hugging Face. If downloads are throttled,
-add a free Hugging Face read token in Colab (key icon → `HF_TOKEN`). FieldPlant is optional and needs a
+add a free Hugging Face read token in Colab (key icon -> `HF_TOKEN`). FieldPlant is optional and needs a
 Roboflow account (see the end); its license from the authors is unverified, so it is left out by default.
 
 Times below are rough estimates for a free T4 runtime. They were **not measured**: this project had no GPU and
@@ -29,7 +29,7 @@ Google Drive under `MyDrive/agriverse/`. If you have your own phone photos, put 
 
 ## 1. Session setup (run at the start of every Colab session)
 
-Runtime → Change runtime type → **T4 GPU**. Then, in a code cell:
+Runtime -> Change runtime type -> **T4 GPU**. Then, in a code cell:
 
 ```python
 from google.colab import drive; drive.mount('/content/drive')
@@ -128,7 +128,7 @@ was registered.
 ## Optional: FieldPlant
 
 Only if you confirm that FieldPlant's license allows our use. Create a free Roboflow account, open the FieldPlant project on Roboflow
-Universe, choose Download → format **COCO** → "show download code", and run that code in Colab. Then fill in the
+Universe, choose Download -> format **COCO** -> "show download code", and run that code in Colab. Then fill in the
 FieldPlant rows of `ml_training/benchmark/label_mapping.csv`: the builder prints the category names it could
 not map. Finally run step 2 with `--fieldplant-coco <download folder>`. This has to happen **before** step 3,
 because the benchmark is frozen after that.
