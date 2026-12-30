@@ -210,8 +210,7 @@ See [.env.example](.env.example). Key ones:
 
 ## 4. Tests
 
-GitHub Actions runs these on every push to `main` and every pull request (`.github/workflows/ci.yml`). The one
-browser test that needs the downloaded disease model is skipped there.
+GitHub Actions runs these on every push to `main` and every pull request (`.github/workflows/ci.yml`).
 
 ```bash
 cd backend

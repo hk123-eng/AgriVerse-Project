@@ -32,7 +32,12 @@ jobs:
       - name: API and unit tests
         working-directory: backend
         run: python -m pytest
-      # Uses the Chrome installed on the runner. Tests that need the downloaded disease model skip here.
+      # If Hugging Face is unreachable, the one browser test that needs the model skips instead of failing.
+      - name: Download the disease model
+        continue-on-error: true
+        working-directory: backend
+        run: python -c "from app.config import PLANT_DISEASE_MODEL as m; from transformers import AutoImageProcessor, AutoModelForImageClassification as M; AutoImageProcessor.from_pretrained(m); M.from_pretrained(m)"
+      # Uses the Chrome installed on the runner.
       - name: Browser tests
         working-directory: backend
         run: python -m pytest tests_e2e -rs

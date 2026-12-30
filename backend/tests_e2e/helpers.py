@@ -77,9 +77,12 @@ def real_leaf() -> Path | None:
 
 
 def model_available() -> bool:
+    """True only if the whole model is cached. The config alone is not enough: tests/test_disease.py downloads just that."""
+    name = "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification"
     try:
-        from transformers import AutoConfig
-        AutoConfig.from_pretrained("linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification", local_files_only=True)
+        from transformers import AutoImageProcessor, AutoModelForImageClassification
+        AutoImageProcessor.from_pretrained(name, local_files_only=True)
+        AutoModelForImageClassification.from_pretrained(name, local_files_only=True)
         return True
     except Exception:
         return False
