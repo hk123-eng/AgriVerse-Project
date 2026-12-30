@@ -52,7 +52,7 @@ def test_profit_is_under_more_and_shows_ranges(page, server):
     page.fill("#exp-seed", "4000")
     page.click("#expense-btn")
     expect(page.locator("#expense-results")).to_contain_text("MSP")
-    expect(page.locator("#expense-results")).to_contain_text("Ranges, not predictions")
+    expect(page.locator("#expense-results")).to_contain_text("ranges, not predictions")
 
 
 def test_complaint_flow_with_server_side_admin(page, browser, server):

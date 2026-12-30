@@ -25,7 +25,7 @@ on a normal laptop CPU (no GPU). Results: [`../results/classical/report.html`](.
 | Section | Functions | What it does |
 |---|---|---|
 | DATA LOADING | `load_manifest` | Read the image list and labels |
-| FEATURE EXTRACTION | `handcrafted`, `_lbp_hist`, `CNNFeatures`, `extract` | Photo → numbers. Handcrafted: colour histograms, colour mean/spread, texture (LBP), edges (67). CNN: MobileNetV2 pre-trained on ImageNet only (1,280) |
+| FEATURE EXTRACTION | `handcrafted`, `_lbp_hist`, `CNNFeatures`, `extract` | Photo -> numbers. Handcrafted: colour histograms, colour mean/spread, texture (LBP), edges (67). CNN: MobileNetV2 pre-trained on ImageNet only (1,280) |
 | CLASSIFIERS AND EVALUATION | `classifiers`, `evaluate`, `reference_model` | The 4 classifiers and the settings cross-validation chooses from; accuracy, macro F1, top-3, 95% intervals; the deployed model on the same test photos |
 | CHARTS | `fig_comparison`, `fig_confusion`, `fig_learning_curve`, `fig_importance`, `fig_embedding` | PNG charts for slides |
 | MAIN PIPELINE | `main` | Runs the 6 printed stages: data, features, training, reference, analyses, saving |
@@ -44,7 +44,7 @@ on a normal laptop CPU (no GPU). Results: [`../results/classical/report.html`](.
 
 ## Run it
 
-In VS Code: **Terminal → Run Task…** and pick a numbered task (they are defined in `disease-training.code-workspace`).
+In VS Code: **Terminal -> Run Task…** and pick a numbered task (they are defined in `disease-training.code-workspace`).
 Or from `backend/`:
 
 ```bash

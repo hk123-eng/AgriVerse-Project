@@ -307,7 +307,7 @@ document.getElementById("restable").innerHTML =
     svg.append(el("line", { x1: x(a), x2: x(b), y1: y0 + 11, y2: y0 + 11, stroke: "var(--rule)", "stroke-width": 4 }));
     svg.append(el("circle", { cx: x(a), cy: y0 + 11, r: 5, fill: "var(--stone)" }));
     svg.append(el("circle", { cx: x(b), cy: y0 + 11, r: 5, fill: "var(--leaf)" }));
-    svg.append(el("text", { x: x(Math.max(a, b)) + 9, y: y0 + 15, class: "val" }, `${pct(a)} → ${pct(b)}`));
+    svg.append(el("text", { x: x(Math.max(a, b)) + 9, y: y0 + 15, class: "val" }, `${pct(a)} to ${pct(b)}`));
   });
   document.getElementById("transfer").replaceChildren(svg);
   document.querySelector("#transfer").insertAdjacentHTML("afterend",
